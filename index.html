@@ -34,6 +34,8 @@
         .btn-tambah-utang { background: #d97706; color: white; border: none; padding: 5px 8px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 11px; margin-top: 3px; margin-right: 3px; }
         .cloud-badge { background: #dcfce7; color: #166534; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; display: inline-block; margin-bottom: 8px; }
         .loading { text-align: center; color: #64748b; padding: 15px; font-style: italic; }
+        .error-box { background: #fee2e2; color: #dc2626; padding: 10px; border-radius: 6px; margin-bottom: 10px; border: 1px solid #fecaca; font-size: 13px; }
+        .success-box { background: #dcfce7; color: #16a34a; padding: 10px; border-radius: 6px; margin-bottom: 10px; border: 1px solid #bbf7d0; font-size: 13px; }
 
         /* ===== STYLE HALAMAN LOGIN ===== */
         #halaman-login {
@@ -393,7 +395,6 @@
 
         // ============================================================
         // 🔒 KUNCI: HANYA EMAIL INI YANG BOLEH MASUK
-        // Kalau nanti kamu ganti email, cukup ubah satu baris ini.
         // ============================================================
         const EMAIL_DIIZINKAN = "togot6564@gmail.com";
 
@@ -427,7 +428,6 @@
             document.getElementById('login-msg').className = 'login-msg';
         }
 
-        // 🔑 LUPA PASSWORD: kirim link reset ke email pemilik
         function prosesLupaPassword() {
             const email = document.getElementById('login-email').value.trim();
             if (!email) {
@@ -459,7 +459,6 @@
                 tampilkanPesanLogin('Email dan password harus diisi!', 'error');
                 return;
             }
-            // 🔒 Tolak email selain email pemilik
             if (email.toLowerCase() !== EMAIL_DIIZINKAN.toLowerCase()) {
                 tampilkanPesanLogin('Akses ditolak. Hanya email pemilik toko yang boleh masuk.', 'error');
                 return;
@@ -491,7 +490,6 @@
                 tampilkanPesanLogin('Email dan password harus diisi!', 'error');
                 return;
             }
-            // 🔒 Tolak pendaftaran email selain email pemilik
             if (email.toLowerCase() !== EMAIL_DIIZINKAN.toLowerCase()) {
                 tampilkanPesanLogin('Pendaftaran ditutup. Hanya email pemilik toko yang boleh masuk.', 'error');
                 return;
@@ -528,13 +526,11 @@
             }
         }
 
-        // Pantau status login secara real-time + kunci terakhir
         auth.onAuthStateChanged((user) => {
             const halamanLogin = document.getElementById('halaman-login');
             const aplikasiUtama = document.getElementById('aplikasi-utama');
 
             if (user) {
-                // 🔒 Kalau email yang login bukan email pemilik → paksa keluar
                 if (user.email.toLowerCase() !== EMAIL_DIIZINKAN.toLowerCase()) {
                     auth.signOut();
                     return;
@@ -567,6 +563,9 @@
                 snap.forEach((c) => { let item = c.val(); item.id = c.key; dataKas.push(item); });
             }
             tampilkanKas();
+        }, (error) => {
+            console.error('Error baca kas:', error);
+            document.getElementById('riwayat-kas').innerHTML = '<div class="error-box">❌ Gagal memuat data: ' + error.message + '</div>';
         });
 
         function simpanKas() {
@@ -578,8 +577,12 @@
                 .then(() => {
                     document.getElementById('ket-kas').value = '';
                     document.getElementById('nominal-kas').value = '';
+                    alert('✅ Kas berhasil disimpan!');
                 })
-                .catch((e) => alert('Gagal simpan: ' + e.message));
+                .catch((e) => {
+                    alert('❌ Gagal simpan: ' + e.message);
+                    console.error(e);
+                });
         }
         function tampilkanKas() {
             let r = document.getElementById('riwayat-kas');
@@ -602,7 +605,7 @@
         }
 
         // ============================================================
-        // CICILAN - CLOUD
+        // CICILAN - CLOUD (DENGAN ERROR HANDLING LEBIH BAIK)
         // ============================================================
         db.ref('kredit').on('value', (snap) => {
             dataKredit = [];
@@ -611,6 +614,10 @@
             }
             tampilkanKredit();
             hitungLaporanPiutang();
+        }, (error) => {
+            console.error('Error baca kredit:', error);
+            document.getElementById('riwayat-kredit').innerHTML = '<div class="error-box">❌ Gagal memuat data cicilan: ' + error.message + '</div>';
+            document.getElementById('laporan-bulanan').innerHTML = '<div class="error-box">❌ Gagal memuat laporan: ' + error.message + '</div>';
         });
 
         function simpanKreditBaru() {
@@ -618,16 +625,41 @@
             let wa = document.getElementById('wa-kredit').value.trim();
             let barang = document.getElementById('barang-kredit').value.trim();
             let total = document.getElementById('total-kredit').value;
-            if (!nama || !total) { alert('Nama dan total tagihan wajib diisi!'); return; }
+            
+            if (!nama || !total) { 
+                alert('⚠️ Nama dan total tagihan wajib diisi!'); 
+                return; 
+            }
+            
+            // Tampilkan loading
+            const btn = event.target;
+            const teksAsli = btn.textContent;
+            btn.textContent = '⏳ Menyimpan...';
+            btn.disabled = true;
+            
             db.ref('kredit').push({
                 nama: nama, wa: wa || '', barang: barang || 'Perabot',
                 sisa: Number(total), riwayat: [], tanggal_dibuat: new Date().toLocaleDateString('id-ID')
             }).then(() => {
-                let cariEl = document.getElementById('cari-kredit'); if (cariEl) cariEl.value = '';
-                document.getElementById('nama-kredit').value = ''; document.getElementById('wa-kredit').value = '';
-                document.getElementById('barang-kredit').value = ''; document.getElementById('total-kredit').value = '';
-            }).catch((e) => alert('Gagal simpan: ' + e.message));
+                // Reset form
+                document.getElementById('nama-kredit').value = '';
+                document.getElementById('wa-kredit').value = '';
+                document.getElementById('barang-kredit').value = '';
+                document.getElementById('total-kredit').value = '';
+                
+                alert('✅ Buku cicilan berhasil dibuat!');
+                
+                // Kembalikan tombol
+                btn.textContent = teksAsli;
+                btn.disabled = false;
+            }).catch((e) => {
+                alert('❌ Gagal simpan: ' + e.message);
+                console.error(e);
+                btn.textContent = teksAsli;
+                btn.disabled = false;
+            });
         }
+        
         function bayarAngsuran(id) {
             let bayar = prompt("Masukkan jumlah uang cicilan yang dibayar (Rp):");
             if (!bayar || isNaN(bayar)) return;
@@ -639,6 +671,7 @@
             let riwayatBaru = (item.riwayat || []).concat('Bayar Rp ' + b.toLocaleString('id-ID') + ' (' + new Date().toLocaleDateString('id-ID') + ')');
             db.ref('kredit/' + id).update({ sisa: sisaBaru, riwayat: riwayatBaru });
         }
+        
         function tambahUtangBaru(id) {
             let barangBaru = prompt("Masukkan nama barang baru yang diambil:\n(Cth: Ember, Gayung, dll)");
             if (!barangBaru || barangBaru.trim() === '') return;
@@ -653,7 +686,9 @@
                 db.ref('kredit/' + id).update({ sisa: totalBaru, riwayat: riwayatBaru });
             }
         }
+        
         function hapusKredit(id) { if (confirm('Hapus atau lunasi data ini dari cloud?')) db.ref('kredit/' + id).remove(); }
+        
         function tampilkanKredit() {
             let r = document.getElementById('riwayat-kredit');
             let keyword = document.getElementById('cari-kredit').value.toLowerCase().trim();
@@ -671,6 +706,7 @@
             });
             r.innerHTML = ketemu === 0 ? '<div class="item-list" style="text-align:center;color:#64748b;">Tidak ditemukan pelanggan dengan nama/No WA "' + keyword + '".</div>' : hasil;
         }
+        
         function hitungLaporanPiutang() {
             let laporanDiv = document.getElementById('laporan-bulanan');
             if (dataKredit.length === 0) { laporanDiv.innerHTML = '<div style="text-align:center; color:#64748b;">Belum ada data cicilan.</div>'; return; }
@@ -691,19 +727,34 @@
             dataStok = [];
             if (snap.exists()) { snap.forEach((c) => { let item = c.val(); item.id = c.key; dataStok.push(item); }); }
             tampilkanStok();
+        }, (error) => {
+            console.error('Error baca stok:', error);
+            document.getElementById('riwayat-stok').innerHTML = '<div class="error-box">❌ Gagal memuat data stok: ' + error.message + '</div>';
         });
+        
         function tambahStokBarang() {
             let nama = document.getElementById('nama-barang-stok').value;
             let jml = document.getElementById('jml-stok').value;
             let min = document.getElementById('min-stok').value || 2;
             if (!nama || !jml) { alert('Nama barang dan jumlah stok wajib diisi!'); return; }
             db.ref('stok').push({ nama: nama, jml: Number(jml), min: Number(min) })
-                .then(() => { document.getElementById('nama-barang-stok').value = ''; document.getElementById('jml-stok').value = ''; document.getElementById('min-stok').value = ''; });
+                .then(() => { 
+                    document.getElementById('nama-barang-stok').value = ''; 
+                    document.getElementById('jml-stok').value = ''; 
+                    document.getElementById('min-stok').value = ''; 
+                    alert('✅ Stok berhasil disimpan!');
+                })
+                .catch((e) => {
+                    alert('❌ Gagal simpan: ' + e.message);
+                    console.error(e);
+                });
         }
+        
         function updateStok(id, val) {
             let item = dataStok.find(s => s.id === id);
             if (item) { let baru = item.jml + val; if (baru < 0) baru = 0; db.ref('stok/' + id).update({ jml: baru }); }
         }
+        
         function tampilkanStok() {
             let r = document.getElementById('riwayat-stok');
             if (dataStok.length === 0) { r.innerHTML = 'Belum ada data stok.'; return; }
@@ -722,15 +773,29 @@
             dataKatalog = [];
             if (snap.exists()) { snap.forEach((c) => { let item = c.val(); item.id = c.key; dataKatalog.push(item); }); }
             tampilkanKatalog();
+        }, (error) => {
+            console.error('Error baca katalog:', error);
+            document.getElementById('riwayat-katalog').innerHTML = '<div class="error-box">❌ Gagal memuat data katalog: ' + error.message + '</div>';
         });
+        
         function tambahKatalog() {
             let nama = document.getElementById('kat-nama').value;
             let harga = document.getElementById('kat-harga').value;
             let ket = document.getElementById('kat-ket').value || 'Ready Stock';
             if (!nama || !harga) { alert('Nama dan harga wajib diisi!'); return; }
             db.ref('katalog').push({ nama: nama, harga: Number(harga), ket: ket })
-                .then(() => { document.getElementById('kat-nama').value = ''; document.getElementById('kat-harga').value = ''; document.getElementById('kat-ket').value = ''; });
+                .then(() => { 
+                    document.getElementById('kat-nama').value = ''; 
+                    document.getElementById('kat-harga').value = ''; 
+                    document.getElementById('kat-ket').value = ''; 
+                    alert('✅ Katalog berhasil ditambahkan!');
+                })
+                .catch((e) => {
+                    alert('❌ Gagal simpan: ' + e.message);
+                    console.error(e);
+                });
         }
+        
         function tampilkanKatalog() {
             let r = document.getElementById('riwayat-katalog');
             if (dataKatalog.length === 0) { r.innerHTML = 'Belum ada katalog.'; return; }
@@ -741,6 +806,7 @@
                     '<button style="background:var(--danger);color:white;border:none;padding:4px 6px;border-radius:4px;cursor:pointer;font-size:11px;float:right;" onclick="hapusKatalog(\'' + k.id + '\')">Hapus</button></div>';
             }).join('');
         }
+        
         function hapusKatalog(id) { db.ref('katalog/' + id).remove(); }
 
         // ============================================================
@@ -750,7 +816,11 @@
             dataSupplier = [];
             if (snap.exists()) { snap.forEach((c) => { let item = c.val(); item.id = c.key; dataSupplier.push(item); }); }
             tampilkanSupplier();
+        }, (error) => {
+            console.error('Error baca supplier:', error);
+            document.getElementById('riwayat-supplier').innerHTML = '<div class="error-box">❌ Gagal memuat data supplier: ' + error.message + '</div>';
         });
+        
         function tambahSupplier() {
             let nama = document.getElementById('sup-nama').value;
             let barang = document.getElementById('sup-barang').value;
@@ -758,13 +828,25 @@
             let tempo = document.getElementById('sup-tempo').value || 'Segera';
             if (!nama || !hutang) { alert('Nama supplier dan jumlah hutang wajib diisi!'); return; }
             db.ref('supplier').push({ nama: nama, barang: barang || 'Kulakan', hutang: Number(hutang), tempo: tempo })
-                .then(() => { document.getElementById('sup-nama').value = ''; document.getElementById('sup-barang').value = ''; document.getElementById('sup-hutang').value = ''; document.getElementById('sup-tempo').value = ''; });
+                .then(() => { 
+                    document.getElementById('sup-nama').value = ''; 
+                    document.getElementById('sup-barang').value = ''; 
+                    document.getElementById('sup-hutang').value = ''; 
+                    document.getElementById('sup-tempo').value = ''; 
+                    alert('✅ Hutang supplier berhasil disimpan!');
+                })
+                .catch((e) => {
+                    alert('❌ Gagal simpan: ' + e.message);
+                    console.error(e);
+                });
         }
+        
         function tampilkanSupplier() {
             let r = document.getElementById('riwayat-supplier');
             if (dataSupplier.length === 0) { r.innerHTML = 'Belum ada data hutang supplier.'; return; }
             r.innerHTML = dataSupplier.map((s) => '<div class="item-list"><b>' + s.nama + '</b><br>Barang: ' + s.barang + '<br>Hutang Tempo: <b style="color:var(--danger);">Rp ' + s.hutang.toLocaleString('id-ID') + '</b><br>Jatuh Tempo: <b>' + s.tempo + '</b><br><button style="background:var(--success);color:white;border:none;padding:4px 6px;border-radius:4px;cursor:pointer;font-size:11px;margin-top:3px;width:100%;font-weight:bold;" onclick="hapusSupplier(\'' + s.id + '\')">Lunas / Hapus</button></div>').join('');
         }
+        
         function hapusSupplier(id) { db.ref('supplier/' + id).remove(); }
 
         // ============================================================
@@ -774,7 +856,11 @@
             dataKurir = [];
             if (snap.exists()) { snap.forEach((c) => { let item = c.val(); item.id = c.key; dataKurir.push(item); }); }
             tampilkanKurir();
+        }, (error) => {
+            console.error('Error baca kurir:', error);
+            document.getElementById('riwayat-kurir').innerHTML = '<div class="error-box">❌ Gagal memuat data kurir: ' + error.message + '</div>';
         });
+        
         function tambahKurir() {
             let tujuan = document.getElementById('kurir-tujuan').value;
             let barang = document.getElementById('kurir-barang').value;
@@ -782,13 +868,24 @@
             let status = document.getElementById('kurir-status').value;
             if (!tujuan) { alert('Tujuan pengiriman wajib diisi!'); return; }
             db.ref('kurir').push({ tujuan: tujuan, barang: barang || 'Perabot', ongkir: Number(ongkir), status: status })
-                .then(() => { document.getElementById('kurir-tujuan').value = ''; document.getElementById('kurir-barang').value = ''; document.getElementById('kurir-ongkir').value = ''; });
+                .then(() => { 
+                    document.getElementById('kurir-tujuan').value = ''; 
+                    document.getElementById('kurir-barang').value = ''; 
+                    document.getElementById('kurir-ongkir').value = ''; 
+                    alert('✅ Pengiriman berhasil dicatat!');
+                })
+                .catch((e) => {
+                    alert('❌ Gagal simpan: ' + e.message);
+                    console.error(e);
+                });
         }
+        
         function tampilkanKurir() {
             let r = document.getElementById('riwayat-kurir');
             if (dataKurir.length === 0) { r.innerHTML = 'Belum ada data pengiriman.'; return; }
             r.innerHTML = dataKurir.map((k) => '<div class="item-list"><b>' + k.tujuan + '</b><br>Barang: ' + k.barang + '<br>Ongkir: Rp ' + k.ongkir.toLocaleString('id-ID') + '<br>Status: <b style="color:var(--warning);">' + k.status + '</b><br><button style="background:var(--danger);color:white;border:none;padding:4px 6px;border-radius:4px;cursor:pointer;font-size:11px;margin-top:3px;width:100%;font-weight:bold;" onclick="hapusKurir(\'' + k.id + '\')">Hapus Selesai</button></div>').join('');
         }
+        
         function hapusKurir(id) { db.ref('kurir/' + id).remove(); }
 
         // ============================================================
@@ -803,16 +900,19 @@
             let persentase = ((untung / modal) * 100).toFixed(1);
             h.innerHTML = 'Keuntungan: Rp ' + untung.toLocaleString('id-ID') + ' (' + persentase + '%)';
         }
+        
         function buatSkrip() {
             let p = document.getElementById('gen-produk').value || 'Produk Toko';
             let k = document.getElementById('gen-keunggulan').value || 'Berkualitas';
             document.getElementById('hasil-skrip').innerHTML = '<b>Hook (3 Detik Pertama):</b><br>"Nyesel banget baru tahu ' + p + ' ini bikin rumah jadi rapi!"<br><br><b>Isi Promosi:</b><br>Nih, ' + p + ' keunggulannya ' + k + '. Dijamin awet dan kokoh!<br><br><b>CTA:</b><br>"Yuk diorder sebelum kehabisan, cek link di bio ya!"';
         }
+        
         const soalKuis = [
             { tanya: "Bahasa pemrograman web untuk kerangka halaman adalah?", opsi: ["CSS", "HTML", "JavaScript"], jawaban: 1 },
             { tanya: "Penyimpanan data lokal di browser HP disebut...", opsi: ["LocalStorage", "Google Drive", "Bluetooth"], jawaban: 0 }
         ];
         let idxSoal = 0, skorKuis = 0;
+        
         function muatKuis() {
             if (idxSoal >= soalKuis.length) {
                 document.getElementById('kuis-info').innerHTML = "Kuis Selesai!";
@@ -828,10 +928,12 @@
             s.opsi.forEach((opsi, i) => { html += '<button class="btn" style="background:#e2e8f0; color:#334155; margin-bottom:4px; font-size:12px;" onclick="jawabKuis(' + i + ')">' + opsi + '</button>'; });
             document.getElementById('kuis-opsi').innerHTML = html;
         }
+        
         function jawabKuis(pilihan) {
             if (pilihan === soalKuis[idxSoal].jawaban) { skorKuis++; alert('Benar sekali!'); } else { alert('Kurang tepat!'); }
             idxSoal++; muatKuis();
         }
+        
         window.onload = function() { muatKuis(); };
     </script>
 </body>
