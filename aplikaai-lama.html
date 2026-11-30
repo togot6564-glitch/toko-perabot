@@ -1,51 +1,114 @@
-!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pencarian Cicilan - Toko Perabot Pro</title>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
     <style>
         body { font-family: Arial, sans-serif; margin: 0; padding: 15px; background: #f4f6f9; }
         h2 { color: #2e3650; margin-bottom: 10px; }
-        .card { background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .card { background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 15px; }
         .search-box { background: #eef2f7; padding: 12px; border-radius: 6px; margin-bottom: 15px; }
         input { width: 100%; padding: 10px; margin-top: 5px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; }
+        .btn { width: 100%; padding: 10px; margin-top: 8px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 14px; }
+        .btn-login { background: #2563eb; color: white; }
+        .btn-register { background: #10b981; color: white; }
+        .btn-logout { background: #ef4444; color: white; }
+        #statusLogin { color: #b91c1c; text-align: center; font-size: 13px; margin-top: 8px; min-height: 18px; }
         .history-item { padding: 12px 0; border-bottom: 1px solid #eee; }
+        #welcome { font-size: 13px; color: #555; margin-bottom: 8px; }
     </style>
 </head>
 <body>
 
-    <div class="card">
-        <h2>Buku Cicilan Pelanggan</h2>
-        
-        <!-- Kotak Pencarian Utama -->
-        <div class="search-box">
-            <label style="font-size: 14px; font-weight: bold; color: #333;">Cari Pelanggan / No HP:</label><br>
-            <input type="text" id="inputCariPelanggan" oninput="filterDataCicilan()" placeholder="Ketik nama atau no HP...">
+    <!-- KOTAK LOGIN -->
+    <div class="card" id="loginBox">
+        <h2>Masuk ke Toko Perabot Pro</h2>
+        <input type="email" id="emailLogin" placeholder="Email">
+        <input type="password" id="passLogin" placeholder="Password">
+        <button class="btn btn-login" onclick="prosesLogin()">Masuk</button>
+        <button class="btn btn-register" onclick="prosesDaftar()">Daftar Akun Baru</button>
+        <p id="statusLogin"></p>
+    </div>
+
+    <!-- ISI APLIKASI (terkunci sampai login) -->
+    <div id="appContent" style="display:none;">
+        <div class="card">
+            <div id="welcome"></div>
+            <button class="btn btn-logout" onclick="keluar()">Keluar (Logout)</button>
         </div>
 
-        <!-- Daftar Hasil -->
-        <div id="listCicilanPelanggan">Memuat data cicilan...</div>
+        <div class="card">
+            <h2>Buku Cicilan Pelanggan</h2>
+            <div class="search-box">
+                <label style="font-size:14px;font-weight:bold;color:#333;">Cari Pelanggan / No HP:</label><br>
+                <input type="text" id="inputCariPelanggan" oninput="filterDataCicilan()" placeholder="Ketik nama atau no HP...">
+            </div>
+            <div id="listCicilanPelanggan">Memuat data cicilan...</div>
+        </div>
     </div>
 
     <script>
+        // ====== CONFIG SUDAH LENGKAP (dari project toko-perabot kamu) ======
         const firebaseConfig = {
-            databaseURL: "https://toko-perabot-default-rtdb.firebaseio.com/"
+            apiKey: "AIzaSyB9que_uQliALp5mOzhQdI1XWULQjR2px4",
+            authDomain: "toko-perabot.firebaseapp.com",
+            databaseURL: "https://toko-perabot-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "toko-perabot",
+            storageBucket: "toko-perabot.firebasestorage.app",
+            messagingSenderId: "1033085178683",
+            appId: "1:1033085178683:web:dd6b2955e065432f5d1d1e"
         };
+        // ===================================================================
 
-        if (!firebase.apps.length) {
-            firebase.initializeApp(firebaseConfig);
-        }
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
         const db = firebase.database();
 
         let cacheDataCicilan = {};
 
+        function prosesLogin() {
+            const email = document.getElementById('emailLogin').value.trim();
+            const pass = document.getElementById('passLogin').value;
+            const s = document.getElementById('statusLogin');
+            s.style.color = "#555"; s.innerText = "Memproses...";
+            auth.signInWithEmailAndPassword(email, pass)
+                .then(() => { s.innerText = "Berhasil masuk!"; })
+                .catch(e => { s.style.color = "#b91c1c"; s.innerText = "Gagal: " + e.message; });
+        }
+
+        function prosesDaftar() {
+            const email = document.getElementById('emailLogin').value.trim();
+            const pass = document.getElementById('passLogin').value;
+            const s = document.getElementById('statusLogin');
+            s.style.color = "#555"; s.innerText = "Membuat akun...";
+            auth.createUserWithEmailAndPassword(email, pass)
+                .then(() => { s.style.color = "#047857"; s.innerText = "Akun dibuat! Silakan Masuk."; })
+                .catch(e => { s.style.color = "#b91c1c"; s.innerText = "Gagal: " + e.message; });
+        }
+
+        function keluar() { auth.signOut(); }
+
+        auth.onAuthStateChanged((user) => {
+            const loginBox = document.getElementById('loginBox');
+            const appContent = document.getElementById('appContent');
+            if (user) {
+                loginBox.style.display = "none";
+                appContent.style.display = "block";
+                document.getElementById('welcome').innerText = "Halo, " + user.email;
+                ambilDataCicilan();
+            } else {
+                loginBox.style.display = "block";
+                appContent.style.display = "none";
+            }
+        });
+
         function ambilDataCicilan() {
             db.ref('cicilan').on('value', (snapshot) => {
-                const data = snapshot.val();
-                cacheDataCicilan = data || {};
+                cacheDataCicilan = snapshot.val() || {};
                 tampilkanDataCicilan(cacheDataCicilan);
             });
         }
@@ -53,17 +116,15 @@
         function tampilkanDataCicilan(data) {
             const daftarDiv = document.getElementById('listCicilanPelanggan');
             if (!data || Object.keys(data).length === 0) {
-                daftarDiv.innerHTML = "Belum ada data cicilan.";
-                return;
+                daftarDiv.innerHTML = "Belum ada data cicilan."; return;
             }
-
             let html = "";
             for (let id in data) {
                 let item = data[id];
                 html += `<div class="history-item">
-                    <strong>${item.nama || 'Tanpa Nama'}</strong> (${item.hp || '-'ik})<br>
+                    <strong>${item.nama || 'Tanpa Nama'}</strong> (${item.hp || '-'})<br>
                     Barang: ${item.barang || '-'} | Rp ${item.nominal || 0}<br>
-                    <small style="color: #666;">Tanggal: ${item.tanggal || '-'}</small>
+                    <small style="color:#666;">Tanggal: ${item.tanggal || '-'}</small>
                 </div>`;
             }
             daftarDiv.innerHTML = html;
@@ -72,32 +133,20 @@
         function filterDataCicilan() {
             const inputElement = document.getElementById('inputCariPelanggan');
             if (!inputElement) return;
-
             const keyword = inputElement.value.toLowerCase();
-            
-            if (!keyword) {
-                tampilkanDataCicilan(cacheDataCicilan);
-                return;
-            }
-
+            if (!keyword) { tampilkanDataCicilan(cacheDataCicilan); return; }
             let filtered = {};
             for (let id in cacheDataCicilan) {
                 let item = cacheDataCicilan[id];
-                let namaPelanggan = (item.nama || "").toLowerCase();
-                let namaBarang = (item.barang || "").toLowerCase();
-                let nomorHp = (item.hp || "").toLowerCase();
-
-                if (namaPelanggan.includes(keyword) || namaBarang.includes(keyword) || nomorHp.includes(keyword)) {
+                let nama = (item.nama || "").toLowerCase();
+                let barang = (item.barang || "").toLowerCase();
+                let hp = (item.hp || "").toLowerCase();
+                if (nama.includes(keyword) || barang.includes(keyword) || hp.includes(keyword)) {
                     filtered[id] = item;
                 }
             }
-
             tampilkanDataCicilan(filtered);
         }
-
-        window.onload = function() {
-            ambilDataCicilan();
-        };
     </script>
 </body>
 </html>
