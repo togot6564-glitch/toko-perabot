@@ -176,6 +176,10 @@
 
                 <button class="btn-login" onclick="prosesLogin()">🔐 Masuk</button>
 
+                <div class="toggle-link" style="margin-top:4px;">
+                    <a onclick="prosesLupaPassword()">🔑 Lupa password?</a>
+                </div>
+
                 <div class="toggle-link">
                     Belum punya akun? <a onclick="tampilkanDaftar()">Daftar di sini</a>
                 </div>
@@ -387,6 +391,12 @@
         const db = firebase.database();
         const auth = firebase.auth();
 
+        // ============================================================
+        // 🔒 KUNCI: HANYA EMAIL INI YANG BOLEH MASUK
+        // Kalau nanti kamu ganti email, cukup ubah satu baris ini.
+        // ============================================================
+        const EMAIL_DIIZINKAN = "togot6564@gmail.com";
+
         // Variabel global (diisi otomatis dari cloud)
         let dataKas = [];
         let dataKredit = [];
@@ -396,13 +406,13 @@
         let dataKurir = [];
 
         // ============================================================
-        // SISTEM LOGIN / LOGOUT
+        // SISTEM LOGIN / LOGOUT / RESET PASSWORD
         // ============================================================
         function tampilkanPesanLogin(teks, tipe) {
             const msg = document.getElementById('login-msg');
             msg.textContent = teks;
             msg.className = 'login-msg ' + tipe;
-            setTimeout(() => { msg.className = 'login-msg'; }, 5000);
+            setTimeout(() => { msg.className = 'login-msg'; }, 7000);
         }
 
         function tampilkanDaftar() {
@@ -417,12 +427,41 @@
             document.getElementById('login-msg').className = 'login-msg';
         }
 
+        // 🔑 LUPA PASSWORD: kirim link reset ke email pemilik
+        function prosesLupaPassword() {
+            const email = document.getElementById('login-email').value.trim();
+            if (!email) {
+                tampilkanPesanLogin('Isi kolom Email dulu, baru klik Lupa password.', 'error');
+                return;
+            }
+            if (email.toLowerCase() !== EMAIL_DIIZINKAN.toLowerCase()) {
+                tampilkanPesanLogin('Email ini bukan email pemilik toko. Reset tidak diizinkan.', 'error');
+                return;
+            }
+            auth.sendPasswordResetEmail(email)
+                .then(() => {
+                    tampilkanPesanLogin('✅ Link reset sudah dikirim ke ' + email + '. Buka Gmail (cek Inbox/Spam), klik link, lalu buat password baru.', 'success');
+                })
+                .catch((error) => {
+                    let pesan = 'Gagal kirim link reset. ';
+                    if (error.code === 'auth/user-not-found') pesan += 'Email belum terdaftar. Klik "Daftar di sini".';
+                    else if (error.code === 'auth/too-many-requests') pesan += 'Terlalu sering. Tunggu beberapa menit lalu coba lagi.';
+                    else pesan += 'Coba lagi nanti.';
+                    tampilkanPesanLogin(pesan, 'error');
+                });
+        }
+
         function prosesLogin() {
             const email = document.getElementById('login-email').value.trim();
             const password = document.getElementById('login-password').value;
 
             if (!email || !password) {
                 tampilkanPesanLogin('Email dan password harus diisi!', 'error');
+                return;
+            }
+            // 🔒 Tolak email selain email pemilik
+            if (email.toLowerCase() !== EMAIL_DIIZINKAN.toLowerCase()) {
+                tampilkanPesanLogin('Akses ditolak. Hanya email pemilik toko yang boleh masuk.', 'error');
                 return;
             }
 
@@ -434,11 +473,11 @@
                 })
                 .catch((error) => {
                     let pesan = 'Login gagal! ';
-                    if (error.code === 'auth/user-not-found') pesan += 'Email belum terdaftar.';
-                    else if (error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') pesan += 'Password salah.';
+                    if (error.code === 'auth/user-not-found') pesan += 'Email belum terdaftar. Klik "Daftar di sini".';
+                    else if (error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential' || error.code === 'auth/invalid-login-credentials') pesan += 'Email atau password salah. Klik "Lupa password?" jika lupa.';
                     else if (error.code === 'auth/invalid-email') pesan += 'Format email tidak valid.';
                     else if (error.code === 'auth/too-many-requests') pesan += 'Terlalu banyak percobaan. Coba lagi nanti.';
-                    else pesan += error.message;
+                    else pesan += 'Terjadi kesalahan. Coba lagi.';
                     tampilkanPesanLogin(pesan, 'error');
                 });
         }
@@ -450,6 +489,11 @@
 
             if (!email || !password) {
                 tampilkanPesanLogin('Email dan password harus diisi!', 'error');
+                return;
+            }
+            // 🔒 Tolak pendaftaran email selain email pemilik
+            if (email.toLowerCase() !== EMAIL_DIIZINKAN.toLowerCase()) {
+                tampilkanPesanLogin('Pendaftaran ditutup. Hanya email pemilik toko yang boleh masuk.', 'error');
                 return;
             }
             if (password.length < 6) {
@@ -470,10 +514,10 @@
                 })
                 .catch((error) => {
                     let pesan = 'Pendaftaran gagal! ';
-                    if (error.code === 'auth/email-already-in-use') pesan += 'Email sudah terdaftar. Silakan login.';
+                    if (error.code === 'auth/email-already-in-use') pesan += 'Email sudah terdaftar. Klik "Masuk" atau "Lupa password?".';
                     else if (error.code === 'auth/weak-password') pesan += 'Password terlalu lemah.';
                     else if (error.code === 'auth/invalid-email') pesan += 'Format email tidak valid.';
-                    else pesan += error.message;
+                    else pesan += 'Terjadi kesalahan. Coba lagi.';
                     tampilkanPesanLogin(pesan, 'error');
                 });
         }
@@ -484,18 +528,21 @@
             }
         }
 
-        // Pantau status login secara real-time
+        // Pantau status login secara real-time + kunci terakhir
         auth.onAuthStateChanged((user) => {
             const halamanLogin = document.getElementById('halaman-login');
             const aplikasiUtama = document.getElementById('aplikasi-utama');
 
             if (user) {
-                // User sudah login → tampilkan aplikasi
+                // 🔒 Kalau email yang login bukan email pemilik → paksa keluar
+                if (user.email.toLowerCase() !== EMAIL_DIIZINKAN.toLowerCase()) {
+                    auth.signOut();
+                    return;
+                }
                 halamanLogin.classList.add('hidden');
                 aplikasiUtama.classList.add('tampil');
                 document.getElementById('nama-user').textContent = user.email;
             } else {
-                // User belum login → tampilkan halaman login
                 halamanLogin.classList.remove('hidden');
                 aplikasiUtama.classList.remove('tampil');
             }
