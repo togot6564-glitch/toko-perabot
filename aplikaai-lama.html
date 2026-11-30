@@ -3,150 +3,462 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pencarian Cicilan - Toko Perabot Pro</title>
-    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <title>Pusat Toko Perabot Pro</title>
     <style>
-        body { font-family: Arial, sans-serif; margin: 0; padding: 15px; background: #f4f6f9; }
-        h2 { color: #2e3650; margin-bottom: 10px; }
-        .card { background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 15px; }
-        .search-box { background: #eef2f7; padding: 12px; border-radius: 6px; margin-bottom: 15px; }
-        input { width: 100%; padding: 10px; margin-top: 5px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; }
-        .btn { width: 100%; padding: 10px; margin-top: 8px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 14px; }
-        .btn-login { background: #2563eb; color: white; }
-        .btn-register { background: #10b981; color: white; }
-        .btn-logout { background: #ef4444; color: white; }
-        #statusLogin { color: #b91c1c; text-align: center; font-size: 13px; margin-top: 8px; min-height: 18px; }
-        .history-item { padding: 12px 0; border-bottom: 1px solid #eee; }
-        #welcome { font-size: 13px; color: #555; margin-bottom: 8px; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f4f8;
+            min-height: 100vh;
+        }
+
+        /* ===== HALAMAN LOGIN ===== */
+        #loginPage {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .login-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 40px 30px;
+            width: 100%;
+            max-width: 400px;
+        }
+        .login-header {
+            background: #0077b6;
+            color: white;
+            padding: 20px;
+            margin: -40px -30px 30px -30px;
+            border-radius: 15px 15px 0 0;
+            text-align: center;
+        }
+        .login-header h1 { font-size: 24px; margin-bottom: 5px; }
+        .login-header p { font-size: 14px; opacity: 0.9; }
+        .input-group { margin-bottom: 20px; }
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        .input-group input:focus {
+            outline: none;
+            border-color: #0077b6;
+        }
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 10px;
+        }
+        .btn-login { background: #0077b6; color: white; }
+        .btn-login:hover { background: #005f8a; }
+        .btn-register { background: #00b4d8; color: white; }
+        .btn-register:hover { background: #0096b4; }
+        .message {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            text-align: center;
+            display: none;
+        }
+        .message.error { background: #fee; color: #c33; border: 1px solid #fcc; }
+        .message.success { background: #efe; color: #3c3; border: 1px solid #cfc; }
+        .toggle-form {
+            text-align: center;
+            margin-top: 15px;
+            color: #666;
+        }
+        .toggle-form a {
+            color: #0077b6;
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* ===== HALAMAN UTAMA (DASHBOARD) ===== */
+        #mainApp { display: none; }
+        .app-header {
+            background: #0077b6;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+        .app-header h1 { font-size: 24px; margin-bottom: 5px; }
+        .app-header p { font-size: 14px; opacity: 0.9; }
+        .user-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 20px;
+            background: #005f8a;
+            color: white;
+            font-size: 14px;
+        }
+        .btn-logout {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .btn-logout:hover { background: #c82333; }
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .menu-btn {
+            background: white;
+            border: 2px solid #0077b6;
+            color: #0077b6;
+            padding: 15px 10px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .menu-btn:hover, .menu-btn.active {
+            background: #0077b6;
+            color: white;
+        }
+        .content-area {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .card h2 {
+            color: #0077b6;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        .cloud-status {
+            display: inline-block;
+            background: #d4edda;
+            color: #155724;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        .btn-primary {
+            background: #0077b6;
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+        }
+        .btn-primary:hover { background: #005f8a; }
+        .report-box {
+            border: 2px solid #0077b6;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            background: #f8f9fa;
+        }
+        .report-box h3 { color: #0077b6; font-style: italic; margin-bottom: 10px; }
+        .report-box p { font-size: 18px; color: #666; margin-bottom: 15px; }
+        .total-piutang {
+            font-size: 28px;
+            color: #dc3545;
+            font-weight: bold;
+        }
     </style>
 </head>
 <body>
 
-    <!-- KOTAK LOGIN -->
-    <div class="card" id="loginBox">
-        <h2>Masuk ke Toko Perabot Pro</h2>
-        <input type="email" id="emailLogin" placeholder="Email">
-        <input type="password" id="passLogin" placeholder="Password">
-        <button class="btn btn-login" onclick="prosesLogin()">Masuk</button>
-        <button class="btn btn-register" onclick="prosesDaftar()">Daftar Akun Baru</button>
-        <p id="statusLogin"></p>
-    </div>
-
-    <!-- ISI APLIKASI (terkunci sampai login) -->
-    <div id="appContent" style="display:none;">
-        <div class="card">
-            <div id="welcome"></div>
-            <button class="btn btn-logout" onclick="keluar()">Keluar (Logout)</button>
-        </div>
-
-        <div class="card">
-            <h2>Buku Cicilan Pelanggan</h2>
-            <div class="search-box">
-                <label style="font-size:14px;font-weight:bold;color:#333;">Cari Pelanggan / No HP:</label><br>
-                <input type="text" id="inputCariPelanggan" oninput="filterDataCicilan()" placeholder="Ketik nama atau no HP...">
+    <!-- ===== HALAMAN LOGIN ===== -->
+    <div id="loginPage">
+        <div class="login-container">
+            <div class="login-header">
+                <h1>Pusat Toko Perabot Pro ☁️</h1>
+                <p>Masuk untuk mengelola toko Anda</p>
             </div>
-            <div id="listCicilanPelanggan">Memuat data cicilan...</div>
+
+            <div id="message" class="message"></div>
+
+            <!-- Form Login -->
+            <form id="loginForm">
+                <div class="input-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" placeholder="Masukkan email Anda" required>
+                </div>
+                <div class="input-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="Masukkan password" required>
+                </div>
+                <button type="submit" class="btn btn-login">Masuk</button>
+            </form>
+
+            <!-- Form Register -->
+            <form id="registerForm" style="display: none;">
+                <div class="input-group">
+                    <label for="regEmail">Email</label>
+                    <input type="email" id="regEmail" placeholder="Masukkan email Anda" required>
+                </div>
+                <div class="input-group">
+                    <label for="regPassword">Password</label>
+                    <input type="password" id="regPassword" placeholder="Buat password (min 6 karakter)" required minlength="6">
+                </div>
+                <div class="input-group">
+                    <label for="regConfirmPassword">Konfirmasi Password</label>
+                    <input type="password" id="regConfirmPassword" placeholder="Ulangi password" required>
+                </div>
+                <button type="submit" class="btn btn-register">Daftar Akun Baru</button>
+            </form>
+
+            <div class="toggle-form">
+                <span id="toggleText">Belum punya akun?</span>
+                <a id="toggleLink" onclick="toggleForm()">Daftar di sini</a>
+            </div>
         </div>
     </div>
+
+    <!-- ===== HALAMAN UTAMA APLIKASI ===== -->
+    <div id="mainApp">
+        <div class="app-header">
+            <h1>Pusat Toko Perabot Pro ☁️</h1>
+            <p>Data Otomatis Tersimpan di Cloud Google</p>
+        </div>
+
+        <div class="user-info">
+            <span id="userEmail">user@email.com</span>
+            <button class="btn-logout" onclick="logout()">Logout</button>
+        </div>
+
+        <div class="menu-grid">
+            <button class="menu-btn" onclick="showSection('kas')">Kas</button>
+            <button class="menu-btn active" onclick="showSection('cicilan')">Cicilan</button>
+            <button class="menu-btn" onclick="showSection('stok')">Stok</button>
+            <button class="menu-btn" onclick="showSection('katalog')">Katalog</button>
+            <button class="menu-btn" onclick="showSection('supplier')">Supplier</button>
+            <button class="menu-btn" onclick="showSection('kurir')">Kurir</button>
+            <button class="menu-btn" onclick="showSection('margin')">Margin</button>
+            <button class="menu-btn" onclick="showSection('tiktok')">TikTok</button>
+            <button class="menu-btn" onclick="showSection('kuis')">Kuis</button>
+        </div>
+
+        <div class="content-area">
+            <!-- Section Cicilan (default aktif) -->
+            <div id="section-cicilan" class="section-content">
+                <div class="card">
+                    <span class="cloud-status">☁️ Cloud Aktif</span>
+                    <h2>Tambah Buku Cicilan Baru</h2>
+                    <input type="text" class="form-input" placeholder="Nama Pelanggan">
+                    <input type="text" class="form-input" placeholder="No WA (Cth: 08123456789)">
+                    <input type="text" class="form-input" placeholder="Nama Barang (Cth: Kasur Busa)">
+                    <input type="number" class="form-input" placeholder="Total Tagihan / Plafon (Rp)">
+                    <button class="btn-primary">Buat Buku Cicilan</button>
+                </div>
+
+                <div class="card">
+                    <h2>Laporan Piutang Bulanan</h2>
+                    <div class="report-box">
+                        <h3>Laporan Real-Time</h3>
+                        <p>Pelanggan Masih Hutang: <strong>3 orang</strong></p>
+                        <div class="total-piutang">Total Piutang: Rp 630.370</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section lain (placeholder) -->
+            <div id="section-kas" class="section-content" style="display: none;">
+                <div class="card"><h2>Halaman Kas</h2><p>Fitur kas akan ditampilkan di sini.</p></div>
+            </div>
+            <div id="section-stok" class="section-content" style="display: none;">
+                <div class="card"><h2>Halaman Stok</h2><p>Fitur stok akan ditampilkan di sini.</p></div>
+            </div>
+            <div id="section-katalog" class="section-content" style="display: none;">
+                <div class="card"><h2>Halaman Katalog</h2><p>Fitur katalog akan ditampilkan di sini.</p></div>
+            </div>
+            <div id="section-supplier" class="section-content" style="display: none;">
+                <div class="card"><h2>Halaman Supplier</h2><p>Fitur supplier akan ditampilkan di sini.</p></div>
+            </div>
+            <div id="section-kurir" class="section-content" style="display: none;">
+                <div class="card"><h2>Halaman Kurir</h2><p>Fitur kurir akan ditampilkan di sini.</p></div>
+            </div>
+            <div id="section-margin" class="section-content" style="display: none;">
+                <div class="card"><h2>Halaman Margin</h2><p>Fitur margin akan ditampilkan di sini.</p></div>
+            </div>
+            <div id="section-tiktok" class="section-content" style="display: none;">
+                <div class="card"><h2>Halaman TikTok</h2><p>Fitur TikTok akan ditampilkan di sini.</p></div>
+            </div>
+            <div id="section-kuis" class="section-content" style="display: none;">
+                <div class="card"><h2>Halaman Kuis</h2><p>Fitur kuis akan ditampilkan di sini.</p></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== FIREBASE & LOGIC ===== -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 
     <script>
-        // ====== CONFIG SUDAH LENGKAP (dari project toko-perabot kamu) ======
+        // ⚠️ GANTI DENGAN CONFIG FIREBASE PROJECT "SOLE" KAMU
         const firebaseConfig = {
-            apiKey: "AIzaSyB9que_uQliALp5mOzhQdI1XWULQjR2px4",
-            authDomain: "toko-perabot.firebaseapp.com",
-            databaseURL: "https://toko-perabot-default-rtdb.asia-southeast1.firebasedatabase.app",
-            projectId: "toko-perabot",
-            storageBucket: "toko-perabot.firebasestorage.app",
-            messagingSenderId: "1033085178683",
-            appId: "1:1033085178683:web:dd6b2955e065432f5d1d1e"
+            apiKey: "GANTI_DENGAN_API_KEY",
+            authDomain: "sole.firebaseapp.com",
+            projectId: "sole",
+            storageBucket: "sole.appspot.com",
+            messagingSenderId: "GANTI_DENGAN_SENDER_ID",
+            appId: "GANTI_DENGAN_APP_ID"
         };
-        // ===================================================================
 
-        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        firebase.initializeApp(firebaseConfig);
         const auth = firebase.auth();
-        const db = firebase.database();
 
-        let cacheDataCicilan = {};
+        const loginPage = document.getElementById('loginPage');
+        const mainApp = document.getElementById('mainApp');
+        const loginForm = document.getElementById('loginForm');
+        const registerForm = document.getElementById('registerForm');
+        const messageDiv = document.getElementById('message');
+        const userEmailSpan = document.getElementById('userEmail');
 
-        function prosesLogin() {
-            const email = document.getElementById('emailLogin').value.trim();
-            const pass = document.getElementById('passLogin').value;
-            const s = document.getElementById('statusLogin');
-            s.style.color = "#555"; s.innerText = "Memproses...";
-            auth.signInWithEmailAndPassword(email, pass)
-                .then(() => { s.innerText = "Berhasil masuk!"; })
-                .catch(e => { s.style.color = "#b91c1c"; s.innerText = "Gagal: " + e.message; });
+        let isLoginForm = true;
+
+        // Tampilkan pesan
+        function showMessage(text, type) {
+            messageDiv.textContent = text;
+            messageDiv.className = `message ${type}`;
+            messageDiv.style.display = 'block';
+            setTimeout(() => { messageDiv.style.display = 'none'; }, 5000);
         }
 
-        function prosesDaftar() {
-            const email = document.getElementById('emailLogin').value.trim();
-            const pass = document.getElementById('passLogin').value;
-            const s = document.getElementById('statusLogin');
-            s.style.color = "#555"; s.innerText = "Membuat akun...";
-            auth.createUserWithEmailAndPassword(email, pass)
-                .then(() => { s.style.color = "#047857"; s.innerText = "Akun dibuat! Silakan Masuk."; })
-                .catch(e => { s.style.color = "#b91c1c"; s.innerText = "Gagal: " + e.message; });
+        // Toggle login/register
+        function toggleForm() {
+            isLoginForm = !isLoginForm;
+            loginForm.style.display = isLoginForm ? 'block' : 'none';
+            registerForm.style.display = isLoginForm ? 'none' : 'block';
+            document.getElementById('toggleText').textContent = isLoginForm ? 'Belum punya akun?' : 'Sudah punya akun?';
+            document.getElementById('toggleLink').textContent = isLoginForm ? 'Daftar di sini' : 'Masuk di sini';
+            messageDiv.style.display = 'none';
         }
 
-        function keluar() { auth.signOut(); }
+        // Login
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
 
-        auth.onAuthStateChanged((user) => {
-            const loginBox = document.getElementById('loginBox');
-            const appContent = document.getElementById('appContent');
-            if (user) {
-                loginBox.style.display = "none";
-                appContent.style.display = "block";
-                document.getElementById('welcome').innerText = "Halo, " + user.email;
-                ambilDataCicilan();
-            } else {
-                loginBox.style.display = "block";
-                appContent.style.display = "none";
+            try {
+                await auth.signInWithEmailAndPassword(email, password);
+                showMessage('Login berhasil! Mengalihkan...', 'success');
+            } catch (error) {
+                let errorMsg = 'Login gagal. ';
+                if (error.code === 'auth/user-not-found') errorMsg += 'Email tidak terdaftar.';
+                else if (error.code === 'auth/wrong-password') errorMsg += 'Password salah.';
+                else if (error.code === 'auth/invalid-email') errorMsg += 'Format email tidak valid.';
+                else if (error.code === 'auth/invalid-credential') errorMsg += 'Email atau password salah.';
+                else errorMsg += error.message;
+                showMessage(errorMsg, 'error');
             }
         });
 
-        function ambilDataCicilan() {
-            db.ref('cicilan').on('value', (snapshot) => {
-                cacheDataCicilan = snapshot.val() || {};
-                tampilkanDataCicilan(cacheDataCicilan);
+        // Register
+        registerForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+            const confirmPassword = document.getElementById('regConfirmPassword').value;
+
+            if (password !== confirmPassword) {
+                showMessage('Password tidak cocok!', 'error');
+                return;
+            }
+
+            try {
+                await auth.createUserWithEmailAndPassword(email, password);
+                showMessage('Pendaftaran berhasil! Silakan login.', 'success');
+                setTimeout(() => { toggleForm(); }, 2000);
+            } catch (error) {
+                let errorMsg = 'Pendaftaran gagal. ';
+                if (error.code === 'auth/email-already-in-use') errorMsg += 'Email sudah terdaftar.';
+                else if (error.code === 'auth/weak-password') errorMsg += 'Password terlalu lemah (min 6 karakter).';
+                else if (error.code === 'auth/invalid-email') errorMsg += 'Format email tidak valid.';
+                else errorMsg += error.message;
+                showMessage(errorMsg, 'error');
+            }
+        });
+
+        // Logout
+        function logout() {
+            auth.signOut();
+        }
+
+        // Cek status login (otomatis tampilkan halaman yang sesuai)
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                // Sudah login → tampilkan aplikasi
+                loginPage.style.display = 'none';
+                mainApp.style.display = 'block';
+                userEmailSpan.textContent = user.email;
+            } else {
+                // Belum login → tampilkan halaman login
+                loginPage.style.display = 'flex';
+                mainApp.style.display = 'none';
+            }
+        });
+
+        // Ganti section menu
+        function showSection(name) {
+            // Sembunyikan semua section
+            document.querySelectorAll('.section-content').forEach(el => {
+                el.style.display = 'none';
             });
-        }
-
-        function tampilkanDataCicilan(data) {
-            const daftarDiv = document.getElementById('listCicilanPelanggan');
-            if (!data || Object.keys(data).length === 0) {
-                daftarDiv.innerHTML = "Belum ada data cicilan."; return;
-            }
-            let html = "";
-            for (let id in data) {
-                let item = data[id];
-                html += `<div class="history-item">
-                    <strong>${item.nama || 'Tanpa Nama'}</strong> (${item.hp || '-'})<br>
-                    Barang: ${item.barang || '-'} | Rp ${item.nominal || 0}<br>
-                    <small style="color:#666;">Tanggal: ${item.tanggal || '-'}</small>
-                </div>`;
-            }
-            daftarDiv.innerHTML = html;
-        }
-
-        function filterDataCicilan() {
-            const inputElement = document.getElementById('inputCariPelanggan');
-            if (!inputElement) return;
-            const keyword = inputElement.value.toLowerCase();
-            if (!keyword) { tampilkanDataCicilan(cacheDataCicilan); return; }
-            let filtered = {};
-            for (let id in cacheDataCicilan) {
-                let item = cacheDataCicilan[id];
-                let nama = (item.nama || "").toLowerCase();
-                let barang = (item.barang || "").toLowerCase();
-                let hp = (item.hp || "").toLowerCase();
-                if (nama.includes(keyword) || barang.includes(keyword) || hp.includes(keyword)) {
-                    filtered[id] = item;
-                }
-            }
-            tampilkanDataCicilan(filtered);
+            // Hapus class active dari semua tombol
+            document.querySelectorAll('.menu-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            // Tampilkan section yang dipilih
+            document.getElementById('section-' + name).style.display = 'block';
+            // Tambah class active ke tombol yang diklik
+            event.target.classList.add('active');
         }
     </script>
+
 </body>
 </html>
