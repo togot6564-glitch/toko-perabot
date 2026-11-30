@@ -6,7 +6,8 @@
     <title>Pusat Aplikasi Toko Perabot Pro (Cloud)</title>
     <!-- SDK Firebase -->
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script> 
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
     <style>
         :root { --primary: #0284c7; --success: #16a34a; --danger: #dc2626; --warning: #d97706; --bg: #f8fafc; --card: #ffffff; --text: #334155; }
         body { font-family: sans-serif; background: var(--bg); color: var(--text); padding: 10px; margin: 0; font-size: 14px; }
@@ -33,167 +34,341 @@
         .btn-tambah-utang { background: #d97706; color: white; border: none; padding: 5px 8px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 11px; margin-top: 3px; margin-right: 3px; }
         .cloud-badge { background: #dcfce7; color: #166534; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; display: inline-block; margin-bottom: 8px; }
         .loading { text-align: center; color: #64748b; padding: 15px; font-style: italic; }
+
+        /* ===== STYLE HALAMAN LOGIN ===== */
+        #halaman-login {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 9999;
+        }
+        #halaman-login.hidden { display: none; }
+        .login-box {
+            background: white;
+            border-radius: 12px;
+            padding: 30px 25px;
+            width: 100%;
+            max-width: 380px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+        .login-box h1 {
+            text-align: center;
+            color: var(--primary);
+            font-size: 1.3rem;
+            margin-bottom: 5px;
+        }
+        .login-box .subtitle {
+            text-align: center;
+            color: #64748b;
+            font-size: 0.85rem;
+            margin-bottom: 20px;
+        }
+        .login-box label {
+            display: block;
+            font-weight: bold;
+            font-size: 13px;
+            margin-bottom: 5px;
+            color: var(--text);
+        }
+        .login-box input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 14px;
+            margin-bottom: 12px;
+            box-sizing: border-box;
+        }
+        .btn-login {
+            width: 100%;
+            padding: 12px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 15px;
+            cursor: pointer;
+            margin-bottom: 8px;
+        }
+        .btn-login:hover { background: #0369a1; }
+        .btn-daftar {
+            width: 100%;
+            padding: 12px;
+            background: var(--success);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 15px;
+            cursor: pointer;
+        }
+        .btn-daftar:hover { background: #15803d; }
+        .login-msg {
+            text-align: center;
+            padding: 8px;
+            border-radius: 6px;
+            font-size: 13px;
+            margin-bottom: 10px;
+            display: none;
+        }
+        .login-msg.error { background: #fee2e2; color: #dc2626; display: block; }
+        .login-msg.success { background: #dcfce7; color: #16a34a; display: block; }
+        .toggle-link {
+            text-align: center;
+            margin-top: 12px;
+            font-size: 13px;
+            color: #64748b;
+        }
+        .toggle-link a {
+            color: var(--primary);
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+        .user-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #0369a1;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            font-size: 12px;
+        }
+        .btn-logout {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 11px;
+        }
+        .btn-logout:hover { background: #b91c1c; }
+        #aplikasi-utama { display: none; }
+        #aplikasi-utama.tampil { display: block; }
     </style>
 </head>
 <body>
 
-    <header>
-        <h2 style="color: white; border: none; margin: 0;">Pusat Toko Perabot Pro ☁️</h2>
-        <p style="margin: 2px 0 0; font-size: 0.75rem;">Data Otomatis Tersimpan di Cloud Google</p>
-    </header>
+    <!-- ===== HALAMAN LOGIN / REGISTER ===== -->
+    <div id="halaman-login">
+        <div class="login-box">
+            <h1>☁️ Toko Perabot Pro</h1>
+            <p class="subtitle">Masuk untuk mengelola toko Anda</p>
 
-    <div class="menu-grid">
-        <div class="menu-btn aktif" onclick="gantiAplikasi('bukukas')">Kas</div>
-        <div class="menu-btn" onclick="gantiAplikasi('kredit')">Cicilan</div>
-        <div class="menu-btn" onclick="gantiAplikasi('stok')">Stok</div>
-        <div class="menu-btn" onclick="gantiAplikasi('katalog')">Katalog</div>
-        <div class="menu-btn" onclick="gantiAplikasi('supplier')">Supplier</div>
-        <div class="menu-btn" onclick="gantiAplikasi('kurir')">Kurir</div>
-        <div class="menu-btn" onclick="gantiAplikasi('kalkulator')">Margin</div>
-        <div class="menu-btn" onclick="gantiAplikasi('generator')">TikTok</div>
-        <div class="menu-btn" onclick="gantiAplikasi('kuis')">Kuis</div>
-    </div>
+            <div id="login-msg" class="login-msg"></div>
 
-    <div id="panel-bukukas" class="panel aktif">
-        <div class="card">
-            <span class="cloud-badge">☁️ Cloud Aktif</span>
-            <h2>Catat Transaksi Kas Harian</h2>
-            <select id="jenis-kas">
-                <option value="Uang Masuk (Penjualan)">Uang Masuk (Penjualan)</option>
-                <option value="Pengeluaran (Operasional)">Pengeluaran (Operasional)</option>
-            </select>
-            <input type="text" id="ket-kas" placeholder="Keterangan (Cth: Jual Lemari Plastik)">
-            <input type="number" id="nominal-kas" placeholder="Nominal (Rp)">
-            <button class="btn" onclick="simpanKas()">Simpan Kas</button>
-        </div>
-        <div class="card">
-            <h2>Riwayat Kas & Nota</h2>
-            <div id="riwayat-kas" class="loading">Memuat data dari cloud...</div>
-            <button class="btn-cetak" onclick="cetakNota()">Cetak Struk Nota</button>
-        </div>
-    </div>
+            <!-- Form Login -->
+            <div id="form-login">
+                <label for="login-email">Email</label>
+                <input type="email" id="login-email" placeholder="Masukkan email Anda">
 
-    <div id="panel-kredit" class="panel">
-        <div class="card">
-            <span class="cloud-badge">☁️ Cloud Aktif</span>
-            <h2>Tambah Buku Cicilan Baru</h2>
-            <input type="text" id="nama-kredit" placeholder="Nama Pelanggan">
-            <input type="text" id="wa-kredit" placeholder="No WA (Cth: 08123456789)">
-            <input type="text" id="barang-kredit" placeholder="Nama Barang (Cth: Kasur Busa)">
-            <input type="number" id="total-kredit" placeholder="Total Tagihan / Plafon (Rp)">
-            <button class="btn" onclick="simpanKreditBaru()">Buat Buku Cicilan</button>
-        </div>
+                <label for="login-password">Password</label>
+                <input type="password" id="login-password" placeholder="Masukkan password">
 
-        <div class="card" style="background: #f0f9ff;">
-            <h2 style="color: #0369a1;">Laporan Piutang Bulanan</h2>
-            <div id="laporan-bulanan" class="loading">Memuat laporan...</div>
-        </div>
+                <button class="btn-login" onclick="prosesLogin()">🔐 Masuk</button>
 
-        <div class="card">
-            <h2>Daftar Buku Tagihan Pelanggan</h2>
-            <div class="box-cari">
-                <label>Cari Nama Pelanggan atau No WA:</label>
-                <input type="text" id="cari-kredit" oninput="tampilkanKredit()" placeholder="Ketik nama pelanggan...">
+                <div class="toggle-link">
+                    Belum punya akun? <a onclick="tampilkanDaftar()">Daftar di sini</a>
+                </div>
             </div>
-            <div id="riwayat-kredit" class="loading">Memuat data dari cloud...</div>
+
+            <!-- Form Daftar -->
+            <div id="form-daftar" style="display: none;">
+                <label for="daftar-email">Email</label>
+                <input type="email" id="daftar-email" placeholder="Masukkan email Anda">
+
+                <label for="daftar-password">Password (min. 6 karakter)</label>
+                <input type="password" id="daftar-password" placeholder="Buat password">
+
+                <label for="daftar-konfirmasi">Konfirmasi Password</label>
+                <input type="password" id="daftar-konfirmasi" placeholder="Ulangi password">
+
+                <button class="btn-daftar" onclick="prosesDaftar()">📝 Daftar Akun Baru</button>
+
+                <div class="toggle-link">
+                    Sudah punya akun? <a onclick="tampilkanLogin()">Masuk di sini</a>
+                </div>
+            </div>
         </div>
     </div>
 
-    <div id="panel-stok" class="panel">
-        <div class="card">
-            <h2>Tambah & Kontrol Stok Barang</h2>
-            <input type="text" id="nama-barang-stok" placeholder="Nama Barang (Cth: Rak Piring)">
-            <input type="number" id="jml-stok" placeholder="Jumlah Stok Saat Ini">
-            <input type="number" id="min-stok" placeholder="Peringatan Minimum Stok (Cth: 2)">
-            <button class="btn" onclick="tambahStokBarang()">Simpan Data Stok</button>
-        </div>
-        <div class="card">
-            <h2>Daftar Ketersediaan Stok Toko</h2>
-            <div id="riwayat-stok" class="loading">Memuat data dari cloud...</div>
-        </div>
-    </div>
+    <!-- ===== APLIKASI UTAMA (tersembunyi sampai login berhasil) ===== -->
+    <div id="aplikasi-utama">
 
-    <div id="panel-katalog" class="panel">
-        <div class="card">
-            <h2>Daftar Harga & Katalog Siap WA</h2>
-            <input type="text" id="kat-nama" placeholder="Nama Barang (Cth: Lemari 3 Pintu)">
-            <input type="number" id="kat-harga" placeholder="Harga Jual (Rp)">
-            <input type="text" id="kat-ket" placeholder="Keterangan (Cth: Kayu Jati Asli / Ready)">
-            <button class="btn" onclick="tambahKatalog()">Tambah ke Katalog</button>
-        </div>
-        <div class="card">
-            <h2>Etalase Produk Toko</h2>
-            <div id="riwayat-katalog" class="loading">Memuat data dari cloud...</div>
-        </div>
-    </div>
+        <header>
+            <h2 style="color: white; border: none; margin: 0;">Pusat Toko Perabot Pro ☁️</h2>
+            <p style="margin: 2px 0 0; font-size: 0.75rem;">Data Otomatis Tersimpan di Cloud Google</p>
+        </header>
 
-    <div id="panel-supplier" class="panel">
-        <div class="card">
-            <h2>Catatan Hutang Kulakan ke Supplier</h2>
-            <input type="text" id="sup-nama" placeholder="Nama Toko Supplier / Grosir">
-            <input type="text" id="sup-barang" placeholder="Barang Kulakan (Cth: 10 Unit Kasur)">
-            <input type="number" id="sup-hutang" placeholder="Jumlah Hutang Tempo (Rp)">
-            <input type="text" id="sup-tempo" placeholder="Jatuh Tempo (Cth: 25 November)">
-            <button class="btn" onclick="tambahSupplier()">Simpan Hutang Supplier</button>
+        <!-- Bar info user + logout -->
+        <div class="user-bar">
+            <span>👤 <span id="nama-user">user@email.com</span></span>
+            <button class="btn-logout" onclick="prosesLogout()">Keluar</button>
         </div>
-        <div class="card">
-            <h2>Daftar Kewajiban Tempo Toko</h2>
-            <div id="riwayat-supplier" class="loading">Memuat data dari cloud...</div>
-        </div>
-    </div>
 
-    <div id="panel-kurir" class="panel">
-        <div class="card">
-            <h2>Catat Pengiriman & Ongkir Barang</h2>
-            <input type="text" id="kurir-tujuan" placeholder="Nama Pembeli & Alamat Singkat">
-            <input type="text" id="kurir-barang" placeholder="Barang yang Dikirim">
-            <input type="number" id="kurir-ongkir" placeholder="Biaya Ongkir / Kas Kurir (Rp)">
-            <select id="kurir-status">
-                <option value="Menunggu Dikirim">Menunggu Dikirim</option>
-                <option value="Sedang Diantar Kurir">Sedang Diantar Kurir</option>
-                <option value="Selesai / Sampai Tujuan">Selesai / Sampai Tujuan</option>
-            </select>
-            <button class="btn" onclick="tambahKurir()">Catat Pengiriman</button>
+        <div class="menu-grid">
+            <div class="menu-btn aktif" onclick="gantiAplikasi('bukukas')">Kas</div>
+            <div class="menu-btn" onclick="gantiAplikasi('kredit')">Cicilan</div>
+            <div class="menu-btn" onclick="gantiAplikasi('stok')">Stok</div>
+            <div class="menu-btn" onclick="gantiAplikasi('katalog')">Katalog</div>
+            <div class="menu-btn" onclick="gantiAplikasi('supplier')">Supplier</div>
+            <div class="menu-btn" onclick="gantiAplikasi('kurir')">Kurir</div>
+            <div class="menu-btn" onclick="gantiAplikasi('kalkulator')">Margin</div>
+            <div class="menu-btn" onclick="gantiAplikasi('generator')">TikTok</div>
+            <div class="menu-btn" onclick="gantiAplikasi('kuis')">Kuis</div>
         </div>
-        <div class="card">
-            <h2>Status Pengiriman Barang</h2>
-            <div id="riwayat-kurir" class="loading">Memuat data dari cloud...</div>
-        </div>
-    </div>
 
-    <div id="panel-kalkulator" class="panel">
-        <div class="card">
-            <h2>Kalkulator Margin Keuntungan</h2>
-            <input type="number" id="modal-barang" placeholder="Modal Beli (Rp)">
-            <input type="number" id="jual-barang" placeholder="Harga Jual (Rp)">
-            <button class="btn" onclick="hitungProfit()">Hitung Keuntungan</button>
-            <div id="hasil-profit" style="margin-top: 8px; font-weight: bold;"></div>
+        <div id="panel-bukukas" class="panel aktif">
+            <div class="card">
+                <span class="cloud-badge">☁️ Cloud Aktif</span>
+                <h2>Catat Transaksi Kas Harian</h2>
+                <select id="jenis-kas">
+                    <option value="Uang Masuk (Penjualan)">Uang Masuk (Penjualan)</option>
+                    <option value="Pengeluaran (Operasional)">Pengeluaran (Operasional)</option>
+                </select>
+                <input type="text" id="ket-kas" placeholder="Keterangan (Cth: Jual Lemari Plastik)">
+                <input type="number" id="nominal-kas" placeholder="Nominal (Rp)">
+                <button class="btn" onclick="simpanKas()">Simpan Kas</button>
+            </div>
+            <div class="card">
+                <h2>Riwayat Kas & Nota</h2>
+                <div id="riwayat-kas" class="loading">Memuat data dari cloud...</div>
+                <button class="btn-cetak" onclick="cetakNota()">Cetak Struk Nota</button>
+            </div>
         </div>
-    </div>
 
-    <div id="panel-generator" class="panel">
-        <div class="card">
-            <h2>Generator Skrip Konten TikTok</h2>
-            <input type="text" id="gen-produk" placeholder="Nama Produk (Cth: Rak Piring)">
-            <input type="text" id="gen-keunggulan" placeholder="Keunggulan (Cth: Anti Karat)">
-            <button class="btn" onclick="buatSkrip()">Buat Skrip Otomatis</button>
-            <div id="hasil-skrip" style="margin-top: 8px; font-size: 12px; background: #f1f5f9; padding: 8px; border-radius: 6px;"></div>
-        </div>
-    </div>
+        <div id="panel-kredit" class="panel">
+            <div class="card">
+                <span class="cloud-badge">☁️ Cloud Aktif</span>
+                <h2>Tambah Buku Cicilan Baru</h2>
+                <input type="text" id="nama-kredit" placeholder="Nama Pelanggan">
+                <input type="text" id="wa-kredit" placeholder="No WA (Cth: 08123456789)">
+                <input type="text" id="barang-kredit" placeholder="Nama Barang (Cth: Kasur Busa)">
+                <input type="number" id="total-kredit" placeholder="Total Tagihan / Plafon (Rp)">
+                <button class="btn" onclick="simpanKreditBaru()">Buat Buku Cicilan</button>
+            </div>
 
-    <div id="panel-kuis" class="panel">
-        <div class="card">
-            <h2>Kuis Seputar Usaha Toko</h2>
-            <div id="kuis-info" style="font-weight: bold; margin-bottom: 6px;"></div>
-            <div id="kuis-tanya" style="margin-bottom: 8px;"></div>
-            <div id="kuis-opsi"></div>
-            <div id="kuis-skor" style="margin-top: 8px; font-weight: bold; color: var(--success);"></div>
+            <div class="card" style="background: #f0f9ff;">
+                <h2 style="color: #0369a1;">Laporan Piutang Bulanan</h2>
+                <div id="laporan-bulanan" class="loading">Memuat laporan...</div>
+            </div>
+
+            <div class="card">
+                <h2>Daftar Buku Tagihan Pelanggan</h2>
+                <div class="box-cari">
+                    <label>Cari Nama Pelanggan atau No WA:</label>
+                    <input type="text" id="cari-kredit" oninput="tampilkanKredit()" placeholder="Ketik nama pelanggan...">
+                </div>
+                <div id="riwayat-kredit" class="loading">Memuat data dari cloud...</div>
+            </div>
         </div>
+
+        <div id="panel-stok" class="panel">
+            <div class="card">
+                <h2>Tambah & Kontrol Stok Barang</h2>
+                <input type="text" id="nama-barang-stok" placeholder="Nama Barang (Cth: Rak Piring)">
+                <input type="number" id="jml-stok" placeholder="Jumlah Stok Saat Ini">
+                <input type="number" id="min-stok" placeholder="Peringatan Minimum Stok (Cth: 2)">
+                <button class="btn" onclick="tambahStokBarang()">Simpan Data Stok</button>
+            </div>
+            <div class="card">
+                <h2>Daftar Ketersediaan Stok Toko</h2>
+                <div id="riwayat-stok" class="loading">Memuat data dari cloud...</div>
+            </div>
+        </div>
+
+        <div id="panel-katalog" class="panel">
+            <div class="card">
+                <h2>Daftar Harga & Katalog Siap WA</h2>
+                <input type="text" id="kat-nama" placeholder="Nama Barang (Cth: Lemari 3 Pintu)">
+                <input type="number" id="kat-harga" placeholder="Harga Jual (Rp)">
+                <input type="text" id="kat-ket" placeholder="Keterangan (Cth: Kayu Jati Asli / Ready)">
+                <button class="btn" onclick="tambahKatalog()">Tambah ke Katalog</button>
+            </div>
+            <div class="card">
+                <h2>Etalase Produk Toko</h2>
+                <div id="riwayat-katalog" class="loading">Memuat data dari cloud...</div>
+            </div>
+        </div>
+
+        <div id="panel-supplier" class="panel">
+            <div class="card">
+                <h2>Catatan Hutang Kulakan ke Supplier</h2>
+                <input type="text" id="sup-nama" placeholder="Nama Toko Supplier / Grosir">
+                <input type="text" id="sup-barang" placeholder="Barang Kulakan (Cth: 10 Unit Kasur)">
+                <input type="number" id="sup-hutang" placeholder="Jumlah Hutang Tempo (Rp)">
+                <input type="text" id="sup-tempo" placeholder="Jatuh Tempo (Cth: 25 November)">
+                <button class="btn" onclick="tambahSupplier()">Simpan Hutang Supplier</button>
+            </div>
+            <div class="card">
+                <h2>Daftar Kewajiban Tempo Toko</h2>
+                <div id="riwayat-supplier" class="loading">Memuat data dari cloud...</div>
+            </div>
+        </div>
+
+        <div id="panel-kurir" class="panel">
+            <div class="card">
+                <h2>Catat Pengiriman & Ongkir Barang</h2>
+                <input type="text" id="kurir-tujuan" placeholder="Nama Pembeli & Alamat Singkat">
+                <input type="text" id="kurir-barang" placeholder="Barang yang Dikirim">
+                <input type="number" id="kurir-ongkir" placeholder="Biaya Ongkir / Kas Kurir (Rp)">
+                <select id="kurir-status">
+                    <option value="Menunggu Dikirim">Menunggu Dikirim</option>
+                    <option value="Sedang Diantar Kurir">Sedang Diantar Kurir</option>
+                    <option value="Selesai / Sampai Tujuan">Selesai / Sampai Tujuan</option>
+                </select>
+                <button class="btn" onclick="tambahKurir()">Catat Pengiriman</button>
+            </div>
+            <div class="card">
+                <h2>Status Pengiriman Barang</h2>
+                <div id="riwayat-kurir" class="loading">Memuat data dari cloud...</div>
+            </div>
+        </div>
+
+        <div id="panel-kalkulator" class="panel">
+            <div class="card">
+                <h2>Kalkulator Margin Keuntungan</h2>
+                <input type="number" id="modal-barang" placeholder="Modal Beli (Rp)">
+                <input type="number" id="jual-barang" placeholder="Harga Jual (Rp)">
+                <button class="btn" onclick="hitungProfit()">Hitung Keuntungan</button>
+                <div id="hasil-profit" style="margin-top: 8px; font-weight: bold;"></div>
+            </div>
+        </div>
+
+        <div id="panel-generator" class="panel">
+            <div class="card">
+                <h2>Generator Skrip Konten TikTok</h2>
+                <input type="text" id="gen-produk" placeholder="Nama Produk (Cth: Rak Piring)">
+                <input type="text" id="gen-keunggulan" placeholder="Keunggulan (Cth: Anti Karat)">
+                <button class="btn" onclick="buatSkrip()">Buat Skrip Otomatis</button>
+                <div id="hasil-skrip" style="margin-top: 8px; font-size: 12px; background: #f1f5f9; padding: 8px; border-radius: 6px;"></div>
+            </div>
+        </div>
+
+        <div id="panel-kuis" class="panel">
+            <div class="card">
+                <h2>Kuis Seputar Usaha Toko</h2>
+                <div id="kuis-info" style="font-weight: bold; margin-bottom: 6px;"></div>
+                <div id="kuis-tanya" style="margin-bottom: 8px;"></div>
+                <div id="kuis-opsi"></div>
+                <div id="kuis-skor" style="margin-top: 8px; font-weight: bold; color: var(--success);"></div>
+            </div>
+        </div>
+
     </div>
 
     <script>
         // ============================================================
-        // KONFIGURASI FIREBASE (SUDAH DIISI DARI PUNYA ANDA)
+        // KONFIGURASI FIREBASE
         // ============================================================
         const firebaseConfig = {
             apiKey: "AIzaSyB9que_uQliALp5mOzhQdI1XWULQjR2px4",
@@ -210,6 +385,7 @@
             firebase.initializeApp(firebaseConfig);
         }
         const db = firebase.database();
+        const auth = firebase.auth();
 
         // Variabel global (diisi otomatis dari cloud)
         let dataKas = [];
@@ -218,6 +394,112 @@
         let dataKatalog = [];
         let dataSupplier = [];
         let dataKurir = [];
+
+        // ============================================================
+        // SISTEM LOGIN / LOGOUT
+        // ============================================================
+        function tampilkanPesanLogin(teks, tipe) {
+            const msg = document.getElementById('login-msg');
+            msg.textContent = teks;
+            msg.className = 'login-msg ' + tipe;
+            setTimeout(() => { msg.className = 'login-msg'; }, 5000);
+        }
+
+        function tampilkanDaftar() {
+            document.getElementById('form-login').style.display = 'none';
+            document.getElementById('form-daftar').style.display = 'block';
+            document.getElementById('login-msg').className = 'login-msg';
+        }
+
+        function tampilkanLogin() {
+            document.getElementById('form-daftar').style.display = 'none';
+            document.getElementById('form-login').style.display = 'block';
+            document.getElementById('login-msg').className = 'login-msg';
+        }
+
+        function prosesLogin() {
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value;
+
+            if (!email || !password) {
+                tampilkanPesanLogin('Email dan password harus diisi!', 'error');
+                return;
+            }
+
+            tampilkanPesanLogin('Sedang masuk...', 'success');
+
+            auth.signInWithEmailAndPassword(email, password)
+                .then(() => {
+                    tampilkanPesanLogin('Login berhasil! Selamat datang.', 'success');
+                })
+                .catch((error) => {
+                    let pesan = 'Login gagal! ';
+                    if (error.code === 'auth/user-not-found') pesan += 'Email belum terdaftar.';
+                    else if (error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') pesan += 'Password salah.';
+                    else if (error.code === 'auth/invalid-email') pesan += 'Format email tidak valid.';
+                    else if (error.code === 'auth/too-many-requests') pesan += 'Terlalu banyak percobaan. Coba lagi nanti.';
+                    else pesan += error.message;
+                    tampilkanPesanLogin(pesan, 'error');
+                });
+        }
+
+        function prosesDaftar() {
+            const email = document.getElementById('daftar-email').value.trim();
+            const password = document.getElementById('daftar-password').value;
+            const konfirmasi = document.getElementById('daftar-konfirmasi').value;
+
+            if (!email || !password) {
+                tampilkanPesanLogin('Email dan password harus diisi!', 'error');
+                return;
+            }
+            if (password.length < 6) {
+                tampilkanPesanLogin('Password minimal 6 karakter!', 'error');
+                return;
+            }
+            if (password !== konfirmasi) {
+                tampilkanPesanLogin('Konfirmasi password tidak cocok!', 'error');
+                return;
+            }
+
+            tampilkanPesanLogin('Mendaftarkan akun...', 'success');
+
+            auth.createUserWithEmailAndPassword(email, password)
+                .then(() => {
+                    tampilkanPesanLogin('Akun berhasil dibuat! Silakan masuk.', 'success');
+                    setTimeout(() => { tampilkanLogin(); }, 1500);
+                })
+                .catch((error) => {
+                    let pesan = 'Pendaftaran gagal! ';
+                    if (error.code === 'auth/email-already-in-use') pesan += 'Email sudah terdaftar. Silakan login.';
+                    else if (error.code === 'auth/weak-password') pesan += 'Password terlalu lemah.';
+                    else if (error.code === 'auth/invalid-email') pesan += 'Format email tidak valid.';
+                    else pesan += error.message;
+                    tampilkanPesanLogin(pesan, 'error');
+                });
+        }
+
+        function prosesLogout() {
+            if (confirm('Yakin ingin keluar dari aplikasi?')) {
+                auth.signOut();
+            }
+        }
+
+        // Pantau status login secara real-time
+        auth.onAuthStateChanged((user) => {
+            const halamanLogin = document.getElementById('halaman-login');
+            const aplikasiUtama = document.getElementById('aplikasi-utama');
+
+            if (user) {
+                // User sudah login → tampilkan aplikasi
+                halamanLogin.classList.add('hidden');
+                aplikasiUtama.classList.add('tampil');
+                document.getElementById('nama-user').textContent = user.email;
+            } else {
+                // User belum login → tampilkan halaman login
+                halamanLogin.classList.remove('hidden');
+                aplikasiUtama.classList.remove('tampil');
+            }
+        });
 
         // ============================================================
         // NAVIGASI
@@ -463,7 +745,7 @@
         function hapusKurir(id) { db.ref('kurir/' + id).remove(); }
 
         // ============================================================
-        // MARGIN, TIKTOK, KUIS (tetap lokal, tidak perlu cloud)
+        // MARGIN, TIKTOK, KUIS
         // ============================================================
         function hitungProfit() {
             let modal = Number(document.getElementById('modal-barang').value);
