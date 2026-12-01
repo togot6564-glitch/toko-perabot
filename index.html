@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pusat Aplikasi Toko Perabot Pro (Cloud)</title>
-    <!-- SDK Firebase -->
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
@@ -35,192 +34,67 @@
         .cloud-badge { background: #dcfce7; color: #166534; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; display: inline-block; margin-bottom: 8px; }
         .loading { text-align: center; color: #64748b; padding: 15px; font-style: italic; }
         .error-box { background: #fee2e2; color: #dc2626; padding: 10px; border-radius: 6px; margin-bottom: 10px; border: 1px solid #fecaca; font-size: 13px; }
-        .success-box { background: #dcfce7; color: #16a34a; padding: 10px; border-radius: 6px; margin-bottom: 10px; border: 1px solid #bbf7d0; font-size: 13px; }
-
-        /* ===== STYLE HALAMAN LOGIN ===== */
-        #halaman-login {
-            position: fixed;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-            z-index: 9999;
-        }
+        .btn-muat-lagi { background: #64748b; color: white; border: none; padding: 8px; border-radius: 6px; font-size: 12px; cursor: pointer; width: 100%; margin-top: 8px; }
+        .btn-muat-lagi:disabled { opacity: 0.5; cursor: not-allowed; }
+        .info-ringkas { font-size: 11px; color: #64748b; margin-top: 3px; }
+        #halaman-login { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); display: flex; justify-content: center; align-items: center; padding: 20px; z-index: 9999; }
         #halaman-login.hidden { display: none; }
-        .login-box {
-            background: white;
-            border-radius: 12px;
-            padding: 30px 25px;
-            width: 100%;
-            max-width: 380px;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
-        }
-        .login-box h1 {
-            text-align: center;
-            color: var(--primary);
-            font-size: 1.3rem;
-            margin-bottom: 5px;
-        }
-        .login-box .subtitle {
-            text-align: center;
-            color: #64748b;
-            font-size: 0.85rem;
-            margin-bottom: 20px;
-        }
-        .login-box label {
-            display: block;
-            font-weight: bold;
-            font-size: 13px;
-            margin-bottom: 5px;
-            color: var(--text);
-        }
-        .login-box input {
-            width: 100%;
-            padding: 10px;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-            font-size: 14px;
-            margin-bottom: 12px;
-            box-sizing: border-box;
-        }
-        .btn-login {
-            width: 100%;
-            padding: 12px;
-            background: var(--primary);
-            color: white;
-            border: none;
-            border-radius: 6px;
-            font-weight: bold;
-            font-size: 15px;
-            cursor: pointer;
-            margin-bottom: 8px;
-        }
-        .btn-login:hover { background: #0369a1; }
-        .btn-daftar {
-            width: 100%;
-            padding: 12px;
-            background: var(--success);
-            color: white;
-            border: none;
-            border-radius: 6px;
-            font-weight: bold;
-            font-size: 15px;
-            cursor: pointer;
-        }
-        .btn-daftar:hover { background: #15803d; }
-        .login-msg {
-            text-align: center;
-            padding: 8px;
-            border-radius: 6px;
-            font-size: 13px;
-            margin-bottom: 10px;
-            display: none;
-        }
+        .login-box { background: white; border-radius: 12px; padding: 30px 25px; width: 100%; max-width: 380px; box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
+        .login-box h1 { text-align: center; color: var(--primary); font-size: 1.3rem; margin-bottom: 5px; }
+        .login-box .subtitle { text-align: center; color: #64748b; font-size: 0.85rem; margin-bottom: 20px; }
+        .login-box label { display: block; font-weight: bold; font-size: 13px; margin-bottom: 5px; color: var(--text); }
+        .login-box input { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; margin-bottom: 12px; box-sizing: border-box; }
+        .btn-login { width: 100%; padding: 12px; background: var(--primary); color: white; border: none; border-radius: 6px; font-weight: bold; font-size: 15px; cursor: pointer; margin-bottom: 8px; }
+        .btn-daftar { width: 100%; padding: 12px; background: var(--success); color: white; border: none; border-radius: 6px; font-weight: bold; font-size: 15px; cursor: pointer; }
+        .login-msg { text-align: center; padding: 8px; border-radius: 6px; font-size: 13px; margin-bottom: 10px; display: none; }
         .login-msg.error { background: #fee2e2; color: #dc2626; display: block; }
         .login-msg.success { background: #dcfce7; color: #16a34a; display: block; }
-        .toggle-link {
-            text-align: center;
-            margin-top: 12px;
-            font-size: 13px;
-            color: #64748b;
-        }
-        .toggle-link a {
-            color: var(--primary);
-            font-weight: bold;
-            cursor: pointer;
-            text-decoration: underline;
-        }
-        .user-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: #0369a1;
-            color: white;
-            padding: 8px 12px;
-            border-radius: 6px;
-            margin-bottom: 10px;
-            font-size: 12px;
-        }
-        .btn-logout {
-            background: var(--danger);
-            color: white;
-            border: none;
-            padding: 5px 10px;
-            border-radius: 4px;
-            font-weight: bold;
-            cursor: pointer;
-            font-size: 11px;
-        }
-        .btn-logout:hover { background: #b91c1c; }
+        .toggle-link { text-align: center; margin-top: 12px; font-size: 13px; color: #64748b; }
+        .toggle-link a { color: var(--primary); font-weight: bold; cursor: pointer; text-decoration: underline; }
+        .user-bar { display: flex; justify-content: space-between; align-items: center; background: #0369a1; color: white; padding: 8px 12px; border-radius: 6px; margin-bottom: 10px; font-size: 12px; }
+        .btn-logout { background: var(--danger); color: white; border: none; padding: 5px 10px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 11px; }
         #aplikasi-utama { display: none; }
         #aplikasi-utama.tampil { display: block; }
     </style>
 </head>
 <body>
 
-    <!-- ===== HALAMAN LOGIN / REGISTER ===== -->
     <div id="halaman-login">
         <div class="login-box">
             <h1>☁️ Toko Perabot Pro</h1>
             <p class="subtitle">Masuk untuk mengelola toko Anda</p>
-
             <div id="login-msg" class="login-msg"></div>
-
-            <!-- Form Login -->
             <div id="form-login">
                 <label for="login-email">Email</label>
                 <input type="email" id="login-email" placeholder="Masukkan email Anda">
-
                 <label for="login-password">Password</label>
                 <input type="password" id="login-password" placeholder="Masukkan password">
-
                 <button class="btn-login" onclick="prosesLogin()">🔐 Masuk</button>
-
-                <div class="toggle-link" style="margin-top:4px;">
-                    <a onclick="prosesLupaPassword()">🔑 Lupa password?</a>
-                </div>
-
-                <div class="toggle-link">
-                    Belum punya akun? <a onclick="tampilkanDaftar()">Daftar di sini</a>
-                </div>
+                <div class="toggle-link" style="margin-top:4px;"><a onclick="prosesLupaPassword()">🔑 Lupa password?</a></div>
+                <div class="toggle-link">Belum punya akun? <a onclick="tampilkanDaftar()">Daftar di sini</a></div>
             </div>
-
-            <!-- Form Daftar -->
             <div id="form-daftar" style="display: none;">
                 <label for="daftar-email">Email</label>
                 <input type="email" id="daftar-email" placeholder="Masukkan email Anda">
-
                 <label for="daftar-password">Password (min. 6 karakter)</label>
                 <input type="password" id="daftar-password" placeholder="Buat password">
-
                 <label for="daftar-konfirmasi">Konfirmasi Password</label>
                 <input type="password" id="daftar-konfirmasi" placeholder="Ulangi password">
-
                 <button class="btn-daftar" onclick="prosesDaftar()">📝 Daftar Akun Baru</button>
-
-                <div class="toggle-link">
-                    Sudah punya akun? <a onclick="tampilkanLogin()">Masuk di sini</a>
-                </div>
+                <div class="toggle-link">Sudah punya akun? <a onclick="tampilkanLogin()">Masuk di sini</a></div>
             </div>
         </div>
     </div>
 
-    <!-- ===== APLIKASI UTAMA (tersembunyi sampai login berhasil) ===== -->
     <div id="aplikasi-utama">
-
         <header>
             <h2 style="color: white; border: none; margin: 0;">Pusat Toko Perabot Pro ☁️</h2>
             <p style="margin: 2px 0 0; font-size: 0.75rem;">Data Otomatis Tersimpan di Cloud Google</p>
         </header>
-
-        <!-- Bar info user + logout -->
         <div class="user-bar">
             <span>👤 <span id="nama-user">user@email.com</span></span>
             <button class="btn-logout" onclick="prosesLogout()">Keluar</button>
         </div>
-
         <div class="menu-grid">
             <div class="menu-btn aktif" onclick="gantiAplikasi('bukukas')">Kas</div>
             <div class="menu-btn" onclick="gantiAplikasi('kredit')">Cicilan</div>
@@ -237,10 +111,7 @@
             <div class="card">
                 <span class="cloud-badge">☁️ Cloud Aktif</span>
                 <h2>Catat Transaksi Kas Harian</h2>
-                <select id="jenis-kas">
-                    <option value="Uang Masuk (Penjualan)">Uang Masuk (Penjualan)</option>
-                    <option value="Pengeluaran (Operasional)">Pengeluaran (Operasional)</option>
-                </select>
+                <select id="jenis-kas"><option value="Uang Masuk (Penjualan)">Uang Masuk (Penjualan)</option><option value="Pengeluaran (Operasional)">Pengeluaran (Operasional)</option></select>
                 <input type="text" id="ket-kas" placeholder="Keterangan (Cth: Jual Lemari Plastik)">
                 <input type="number" id="nominal-kas" placeholder="Nominal (Rp)">
                 <button class="btn" onclick="simpanKas()">Simpan Kas</button>
@@ -262,19 +133,19 @@
                 <input type="number" id="total-kredit" placeholder="Total Tagihan / Plafon (Rp)">
                 <button class="btn" onclick="simpanKreditBaru()">Buat Buku Cicilan</button>
             </div>
-
             <div class="card" style="background: #f0f9ff;">
                 <h2 style="color: #0369a1;">Laporan Piutang Bulanan</h2>
                 <div id="laporan-bulanan" class="loading">Memuat laporan...</div>
             </div>
-
             <div class="card">
                 <h2>Daftar Buku Tagihan Pelanggan</h2>
                 <div class="box-cari">
                     <label>Cari Nama Pelanggan atau No WA:</label>
                     <input type="text" id="cari-kredit" oninput="tampilkanKredit()" placeholder="Ketik nama pelanggan...">
                 </div>
+                <div id="info-paginasi" style="font-size:11px;color:#64748b;margin-bottom:8px;"></div>
                 <div id="riwayat-kredit" class="loading">Memuat data dari cloud...</div>
+                <button id="btn-muat-lagi" class="btn-muat-lagi" style="display:none;" onclick="muatLebihBanyak()">⬇️ Muat 50 Data Sebelumnya</button>
             </div>
         </div>
 
@@ -286,10 +157,7 @@
                 <input type="number" id="min-stok" placeholder="Peringatan Minimum Stok (Cth: 2)">
                 <button class="btn" onclick="tambahStokBarang()">Simpan Data Stok</button>
             </div>
-            <div class="card">
-                <h2>Daftar Ketersediaan Stok Toko</h2>
-                <div id="riwayat-stok" class="loading">Memuat data dari cloud...</div>
-            </div>
+            <div class="card"><h2>Daftar Ketersediaan Stok Toko</h2><div id="riwayat-stok" class="loading">Memuat data dari cloud...</div></div>
         </div>
 
         <div id="panel-katalog" class="panel">
@@ -300,10 +168,7 @@
                 <input type="text" id="kat-ket" placeholder="Keterangan (Cth: Kayu Jati Asli / Ready)">
                 <button class="btn" onclick="tambahKatalog()">Tambah ke Katalog</button>
             </div>
-            <div class="card">
-                <h2>Etalase Produk Toko</h2>
-                <div id="riwayat-katalog" class="loading">Memuat data dari cloud...</div>
-            </div>
+            <div class="card"><h2>Etalase Produk Toko</h2><div id="riwayat-katalog" class="loading">Memuat data dari cloud...</div></div>
         </div>
 
         <div id="panel-supplier" class="panel">
@@ -315,10 +180,7 @@
                 <input type="text" id="sup-tempo" placeholder="Jatuh Tempo (Cth: 25 November)">
                 <button class="btn" onclick="tambahSupplier()">Simpan Hutang Supplier</button>
             </div>
-            <div class="card">
-                <h2>Daftar Kewajiban Tempo Toko</h2>
-                <div id="riwayat-supplier" class="loading">Memuat data dari cloud...</div>
-            </div>
+            <div class="card"><h2>Daftar Kewajiban Tempo Toko</h2><div id="riwayat-supplier" class="loading">Memuat data dari cloud...</div></div>
         </div>
 
         <div id="panel-kurir" class="panel">
@@ -327,17 +189,10 @@
                 <input type="text" id="kurir-tujuan" placeholder="Nama Pembeli & Alamat Singkat">
                 <input type="text" id="kurir-barang" placeholder="Barang yang Dikirim">
                 <input type="number" id="kurir-ongkir" placeholder="Biaya Ongkir / Kas Kurir (Rp)">
-                <select id="kurir-status">
-                    <option value="Menunggu Dikirim">Menunggu Dikirim</option>
-                    <option value="Sedang Diantar Kurir">Sedang Diantar Kurir</option>
-                    <option value="Selesai / Sampai Tujuan">Selesai / Sampai Tujuan</option>
-                </select>
+                <select id="kurir-status"><option value="Menunggu Dikirim">Menunggu Dikirim</option><option value="Sedang Diantar Kurir">Sedang Diantar Kurir</option><option value="Selesai / Sampai Tujuan">Selesai / Sampai Tujuan</option></select>
                 <button class="btn" onclick="tambahKurir()">Catat Pengiriman</button>
             </div>
-            <div class="card">
-                <h2>Status Pengiriman Barang</h2>
-                <div id="riwayat-kurir" class="loading">Memuat data dari cloud...</div>
-            </div>
+            <div class="card"><h2>Status Pengiriman Barang</h2><div id="riwayat-kurir" class="loading">Memuat data dari cloud...</div></div>
         </div>
 
         <div id="panel-kalkulator" class="panel">
@@ -369,13 +224,9 @@
                 <div id="kuis-skor" style="margin-top: 8px; font-weight: bold; color: var(--success);"></div>
             </div>
         </div>
-
     </div>
 
     <script>
-        // ============================================================
-        // KONFIGURASI FIREBASE
-        // ============================================================
         const firebaseConfig = {
             apiKey: "AIzaSyB9que_uQliALp5mOzhQdI1XWULQjR2px4",
             authDomain: "toko-perabot.firebaseapp.com",
@@ -386,167 +237,65 @@
             appId: "1:1033085178683:web:c127a5b0a85c0ee05d1d1e",
             measurementId: "G-XNW6DZ6ZXB"
         };
-
-        if (!firebase.apps.length) {
-            firebase.initializeApp(firebaseConfig);
-        }
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
         const db = firebase.database();
         const auth = firebase.auth();
-
-        // ============================================================
-        // 🔒 KUNCI: HANYA EMAIL INI YANG BOLEH MASUK
-        // ============================================================
         const EMAIL_DIIZINKAN = "togot6564@gmail.com";
 
-        // Variabel global (diisi otomatis dari cloud)
-        let dataKas = [];
-        let dataKredit = [];
-        let dataStok = [];
-        let dataKatalog = [];
-        let dataSupplier = [];
-        let dataKurir = [];
+        let dataKas = [], dataKredit = [], dataStok = [], dataKatalog = [], dataSupplier = [], dataKurir = [];
+        let kreditOffset = null; // Untuk paginasi
+        const BATAS_PER_LOAD = 50; // Ambil 50 data per klik
+        const BATAS_RIWAYAT_AKTIF = 50; // Riwayat > 50 entri otomatis diarsip
 
-        // ============================================================
-        // SISTEM LOGIN / LOGOUT / RESET PASSWORD
-        // ============================================================
+        // ===== LOGIN SYSTEM =====
         function tampilkanPesanLogin(teks, tipe) {
             const msg = document.getElementById('login-msg');
-            msg.textContent = teks;
-            msg.className = 'login-msg ' + tipe;
+            msg.textContent = teks; msg.className = 'login-msg ' + tipe;
             setTimeout(() => { msg.className = 'login-msg'; }, 7000);
         }
-
-        function tampilkanDaftar() {
-            document.getElementById('form-login').style.display = 'none';
-            document.getElementById('form-daftar').style.display = 'block';
-            document.getElementById('login-msg').className = 'login-msg';
-        }
-
-        function tampilkanLogin() {
-            document.getElementById('form-daftar').style.display = 'none';
-            document.getElementById('form-login').style.display = 'block';
-            document.getElementById('login-msg').className = 'login-msg';
-        }
-
+        function tampilkanDaftar() { document.getElementById('form-login').style.display='none'; document.getElementById('form-daftar').style.display='block'; document.getElementById('login-msg').className='login-msg'; }
+        function tampilkanLogin() { document.getElementById('form-daftar').style.display='none'; document.getElementById('form-login').style.display='block'; document.getElementById('login-msg').className='login-msg'; }
         function prosesLupaPassword() {
             const email = document.getElementById('login-email').value.trim();
-            if (!email) {
-                tampilkanPesanLogin('Isi kolom Email dulu, baru klik Lupa password.', 'error');
-                return;
-            }
-            if (email.toLowerCase() !== EMAIL_DIIZINKAN.toLowerCase()) {
-                tampilkanPesanLogin('Email ini bukan email pemilik toko. Reset tidak diizinkan.', 'error');
-                return;
-            }
-            auth.sendPasswordResetEmail(email)
-                .then(() => {
-                    tampilkanPesanLogin('✅ Link reset sudah dikirim ke ' + email + '. Buka Gmail (cek Inbox/Spam), klik link, lalu buat password baru.', 'success');
-                })
-                .catch((error) => {
-                    let pesan = 'Gagal kirim link reset. ';
-                    if (error.code === 'auth/user-not-found') pesan += 'Email belum terdaftar. Klik "Daftar di sini".';
-                    else if (error.code === 'auth/too-many-requests') pesan += 'Terlalu sering. Tunggu beberapa menit lalu coba lagi.';
-                    else pesan += 'Coba lagi nanti.';
-                    tampilkanPesanLogin(pesan, 'error');
-                });
+            if (!email) { tampilkanPesanLogin('Isi kolom Email dulu.', 'error'); return; }
+            if (email.toLowerCase() !== EMAIL_DIIZINKAN.toLowerCase()) { tampilkanPesanLogin('Email bukan pemilik toko.', 'error'); return; }
+            auth.sendPasswordResetEmail(email).then(() => tampilkanPesanLogin('✅ Link reset dikirim ke ' + email + '. Cek Inbox/Spam.', 'success'))
+                .catch((e) => tampilkanPesanLogin('Gagal: ' + e.message, 'error'));
         }
-
         function prosesLogin() {
             const email = document.getElementById('login-email').value.trim();
             const password = document.getElementById('login-password').value;
-
-            if (!email || !password) {
-                tampilkanPesanLogin('Email dan password harus diisi!', 'error');
-                return;
-            }
-            if (email.toLowerCase() !== EMAIL_DIIZINKAN.toLowerCase()) {
-                tampilkanPesanLogin('Akses ditolak. Hanya email pemilik toko yang boleh masuk.', 'error');
-                return;
-            }
-
+            if (!email || !password) { tampilkanPesanLogin('Email dan password harus diisi!', 'error'); return; }
+            if (email.toLowerCase() !== EMAIL_DIIZINKAN.toLowerCase()) { tampilkanPesanLogin('Akses ditolak.', 'error'); return; }
             tampilkanPesanLogin('Sedang masuk...', 'success');
-
-            auth.signInWithEmailAndPassword(email, password)
-                .then(() => {
-                    tampilkanPesanLogin('Login berhasil! Selamat datang.', 'success');
-                })
-                .catch((error) => {
-                    let pesan = 'Login gagal! ';
-                    if (error.code === 'auth/user-not-found') pesan += 'Email belum terdaftar. Klik "Daftar di sini".';
-                    else if (error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential' || error.code === 'auth/invalid-login-credentials') pesan += 'Email atau password salah. Klik "Lupa password?" jika lupa.';
-                    else if (error.code === 'auth/invalid-email') pesan += 'Format email tidak valid.';
-                    else if (error.code === 'auth/too-many-requests') pesan += 'Terlalu banyak percobaan. Coba lagi nanti.';
-                    else pesan += 'Terjadi kesalahan. Coba lagi.';
-                    tampilkanPesanLogin(pesan, 'error');
-                });
+            auth.signInWithEmailAndPassword(email, password).then(() => tampilkanPesanLogin('Login berhasil!', 'success'))
+                .catch((e) => tampilkanPesanLogin('Login gagal: ' + e.message, 'error'));
         }
-
         function prosesDaftar() {
             const email = document.getElementById('daftar-email').value.trim();
             const password = document.getElementById('daftar-password').value;
             const konfirmasi = document.getElementById('daftar-konfirmasi').value;
-
-            if (!email || !password) {
-                tampilkanPesanLogin('Email dan password harus diisi!', 'error');
-                return;
-            }
-            if (email.toLowerCase() !== EMAIL_DIIZINKAN.toLowerCase()) {
-                tampilkanPesanLogin('Pendaftaran ditutup. Hanya email pemilik toko yang boleh masuk.', 'error');
-                return;
-            }
-            if (password.length < 6) {
-                tampilkanPesanLogin('Password minimal 6 karakter!', 'error');
-                return;
-            }
-            if (password !== konfirmasi) {
-                tampilkanPesanLogin('Konfirmasi password tidak cocok!', 'error');
-                return;
-            }
-
-            tampilkanPesanLogin('Mendaftarkan akun...', 'success');
-
-            auth.createUserWithEmailAndPassword(email, password)
-                .then(() => {
-                    tampilkanPesanLogin('Akun berhasil dibuat! Silakan masuk.', 'success');
-                    setTimeout(() => { tampilkanLogin(); }, 1500);
-                })
-                .catch((error) => {
-                    let pesan = 'Pendaftaran gagal! ';
-                    if (error.code === 'auth/email-already-in-use') pesan += 'Email sudah terdaftar. Klik "Masuk" atau "Lupa password?".';
-                    else if (error.code === 'auth/weak-password') pesan += 'Password terlalu lemah.';
-                    else if (error.code === 'auth/invalid-email') pesan += 'Format email tidak valid.';
-                    else pesan += 'Terjadi kesalahan. Coba lagi.';
-                    tampilkanPesanLogin(pesan, 'error');
-                });
+            if (!email || !password) { tampilkanPesanLogin('Email dan password harus diisi!', 'error'); return; }
+            if (email.toLowerCase() !== EMAIL_DIIZINKAN.toLowerCase()) { tampilkanPesanLogin('Pendaftaran ditutup.', 'error'); return; }
+            if (password.length < 6) { tampilkanPesanLogin('Password minimal 6 karakter!', 'error'); return; }
+            if (password !== konfirmasi) { tampilkanPesanLogin('Konfirmasi password tidak cocok!', 'error'); return; }
+            tampilkanPesanLogin('Mendaftarkan...', 'success');
+            auth.createUserWithEmailAndPassword(email, password).then(() => { tampilkanPesanLogin('Akun berhasil dibuat!', 'success'); setTimeout(tampilkanLogin, 1500); })
+                .catch((e) => tampilkanPesanLogin('Gagal: ' + e.message, 'error'));
         }
-
-        function prosesLogout() {
-            if (confirm('Yakin ingin keluar dari aplikasi?')) {
-                auth.signOut();
-            }
-        }
-
+        function prosesLogout() { if (confirm('Yakin keluar?')) auth.signOut(); }
         auth.onAuthStateChanged((user) => {
-            const halamanLogin = document.getElementById('halaman-login');
-            const aplikasiUtama = document.getElementById('aplikasi-utama');
-
             if (user) {
-                if (user.email.toLowerCase() !== EMAIL_DIIZINKAN.toLowerCase()) {
-                    auth.signOut();
-                    return;
-                }
-                halamanLogin.classList.add('hidden');
-                aplikasiUtama.classList.add('tampil');
+                if (user.email.toLowerCase() !== EMAIL_DIIZINKAN.toLowerCase()) { auth.signOut(); return; }
+                document.getElementById('halaman-login').classList.add('hidden');
+                document.getElementById('aplikasi-utama').classList.add('tampil');
                 document.getElementById('nama-user').textContent = user.email;
             } else {
-                halamanLogin.classList.remove('hidden');
-                aplikasiUtama.classList.remove('tampil');
+                document.getElementById('halaman-login').classList.remove('hidden');
+                document.getElementById('aplikasi-utama').classList.remove('tampil');
             }
         });
 
-        // ============================================================
-        // NAVIGASI
-        // ============================================================
         function gantiAplikasi(target) {
             document.querySelectorAll('.panel').forEach(p => p.classList.remove('aktif'));
             document.querySelectorAll('.menu-btn').forEach(b => b.classList.remove('aktif'));
@@ -554,112 +303,124 @@
             event.currentTarget.classList.add('aktif');
         }
 
-        // ============================================================
-        // KAS - CLOUD
-        // ============================================================
+        // ===== KAS =====
         db.ref('kas').on('value', (snap) => {
             dataKas = [];
-            if (snap.exists()) {
-                snap.forEach((c) => { let item = c.val(); item.id = c.key; dataKas.push(item); });
-            }
+            if (snap.exists()) snap.forEach((c) => { let item = c.val(); item.id = c.key; dataKas.push(item); });
             tampilkanKas();
-        }, (error) => {
-            console.error('Error baca kas:', error);
-            document.getElementById('riwayat-kas').innerHTML = '<div class="error-box">❌ Gagal memuat data: ' + error.message + '</div>';
-        });
+        }, (error) => document.getElementById('riwayat-kas').innerHTML = '<div class="error-box">❌ ' + error.message + '</div>');
 
         function simpanKas() {
             let jenis = document.getElementById('jenis-kas').value;
             let ket = document.getElementById('ket-kas').value || 'Tanpa Keterangan';
             let nominal = document.getElementById('nominal-kas').value;
-            if (!nominal) { alert('Masukkan nominal angka!'); return; }
-            db.ref('kas').push({ jenis: jenis, ket: ket, nominal: Number(nominal), tanggal: new Date().toLocaleString('id-ID') })
-                .then(() => {
-                    document.getElementById('ket-kas').value = '';
-                    document.getElementById('nominal-kas').value = '';
-                    alert('✅ Kas berhasil disimpan!');
-                })
-                .catch((e) => {
-                    alert('❌ Gagal simpan: ' + e.message);
-                    console.error(e);
-                });
+            if (!nominal) { alert('Masukkan nominal!'); return; }
+            db.ref('kas').push({ jenis, ket, nominal: Number(nominal), tanggal: new Date().toLocaleString('id-ID') })
+                .then(() => { document.getElementById('ket-kas').value=''; document.getElementById('nominal-kas').value=''; alert('✅ Kas disimpan!'); })
+                .catch((e) => alert('❌ Gagal: ' + e.message));
         }
         function tampilkanKas() {
             let r = document.getElementById('riwayat-kas');
             if (dataKas.length === 0) { r.innerHTML = 'Belum ada catatan.'; return; }
-            r.innerHTML = dataKas.map((item) =>
-                '<div class="item-list">[' + item.jenis + '] ' + item.ket + ' - Rp ' + Number(item.nominal).toLocaleString('id-ID') +
-                ' <button style="float:right; background:#dc2626; color:white; border:none; padding:2px 5px; border-radius:3px; cursor:pointer;" onclick="hapusKas(\'' + item.id + '\')">Hapus</button></div>'
-            ).join('');
+            r.innerHTML = dataKas.map((item) => '<div class="item-list">[' + item.jenis + '] ' + item.ket + ' - Rp ' + Number(item.nominal).toLocaleString('id-ID') + ' <button style="float:right;background:#dc2626;color:white;border:none;padding:2px 5px;border-radius:3px;" onclick="hapusKas(\'' + item.id + '\')">Hapus</button></div>').join('');
         }
-        function hapusKas(id) { if (confirm('Hapus transaksi ini?')) db.ref('kas/' + id).remove(); }
+        function hapusKas(id) { if (confirm('Hapus?')) db.ref('kas/' + id).remove(); }
         function cetakNota() {
             if (dataKas.length === 0) { alert('Belum ada transaksi!'); return; }
             let w = window.open('', '', 'width=400,height=600');
-            w.document.write('<html><head><title>Struk Nota Toko</title><style>body{font-family:sans-serif;padding:15px;font-size:13px;}</style></head><body>');
-            w.document.write('<h3 style="text-align:center;margin:0;">STRUK TRANSAKSI TOKO</h3><p style="text-align:center;font-size:11px;">Perabot Rumah Tangga</p><hr>');
-            w.document.write(document.getElementById('riwayat-kas').innerHTML);
-            w.document.write('<hr><p style="text-align:center;font-size:11px;">Terima Kasih!</p></body></html>');
-            w.document.close();
-            setTimeout(() => { w.print(); w.close(); }, 500);
+            w.document.write('<html><head><title>Struk</title><style>body{font-family:sans-serif;padding:15px;font-size:13px;}</style></head><body><h3 style="text-align:center;">STRUK TRANSAKSI TOKO</h3><hr>' + document.getElementById('riwayat-kas').innerHTML + '<hr><p style="text-align:center;">Terima Kasih!</p></body></html>');
+            w.document.close(); setTimeout(() => { w.print(); w.close(); }, 500);
         }
 
-        // ============================================================
-        // CICILAN - CLOUD (DENGAN ERROR HANDLING LEBIH BAIK)
-        // ============================================================
-        db.ref('kredit').on('value', (snap) => {
+        // ===== CICILAN (DENGAN PAGINASI + ARSIP OTOMATIS) =====
+        function muatKreditDariAwal() {
+            kreditOffset = null;
             dataKredit = [];
-            if (snap.exists()) {
-                snap.forEach((c) => { let item = c.val(); item.id = c.key; dataKredit.push(item); });
+            document.getElementById('riwayat-kredit').innerHTML = '<div class="loading">Memuat 50 data terbaru...</div>';
+            document.getElementById('btn-muat-lagi').style.display = 'none';
+            document.getElementById('info-paginasi').textContent = '';
+            db.ref('kredit').orderByKey().limitToLast(BATAS_PER_LOAD).once('value')
+                .then((snap) => {
+                    if (snap.exists()) {
+                        let items = [];
+                        snap.forEach((c) => { let item = c.val(); item.id = c.key; items.push(item); });
+                        // Urutkan dari yang lama ke baru (karena limitToLast ambil dari belakang)
+                        dataKredit = items.reverse();
+                        // Set offset untuk load berikutnya (key terkecil dari batch ini)
+                        kreditOffset = items[items.length - 1].id;
+                    }
+                    tampilkanKredit();
+                    hitungLaporanPiutang();
+                    updateInfoPaginasi(snap.numChildren());
+                })
+                .catch((e) => document.getElementById('riwayat-kredit').innerHTML = '<div class="error-box">❌ ' + e.message + '</div>');
+        }
+
+        function muatLebihBanyak() {
+            if (!kreditOffset) return;
+            const btn = document.getElementById('btn-muat-lagi');
+            btn.disabled = true; btn.textContent = '⏳ Memuat...';
+            db.ref('kredit').orderByKey().endAt(kreditOffset).limitToLast(BATAS_PER_LOAD + 1).once('value')
+                .then((snap) => {
+                    if (snap.exists()) {
+                        let items = [];
+                        snap.forEach((c) => { let item = c.val(); item.id = c.key; items.push(item); });
+                        // Hapus item yang sudah ada (yang terakhir = kreditOffset)
+                        if (items.length > 0 && items[items.length - 1].id === kreditOffset) items.pop();
+                        items.reverse();
+                        // Tambahkan ke awal dataKredit
+                        dataKredit = items.concat(dataKredit);
+                        if (items.length > 0) kreditOffset = items[items.length - 1].id;
+                        else kreditOffset = null; // Sudah sampai awal
+                    } else {
+                        kreditOffset = null;
+                    }
+                    tampilkanKredit();
+                    updateInfoPaginasi(dataKredit.length);
+                    btn.disabled = false; btn.textContent = '⬇️ Muat 50 Data Sebelumnya';
+                    if (!kreditOffset) btn.style.display = 'none';
+                })
+                .catch((e) => { btn.disabled = false; btn.textContent = '⬇️ Muat 50 Data Sebelumnya'; alert('❌ ' + e.message); });
+        }
+
+        function updateInfoPaginasi(total) {
+            const info = document.getElementById('info-paginasi');
+            const btn = document.getElementById('btn-muat-lagi');
+            if (total >= BATAS_PER_LOAD && kreditOffset) {
+                info.textContent = 'Menampilkan ' + dataKredit.length + ' data terbaru. Masih ada data lama.';
+                btn.style.display = 'block';
+            } else {
+                info.textContent = 'Menampilkan semua ' + dataKredit.length + ' data.';
+                btn.style.display = 'none';
             }
-            tampilkanKredit();
-            hitungLaporanPiutang();
-        }, (error) => {
-            console.error('Error baca kredit:', error);
-            document.getElementById('riwayat-kredit').innerHTML = '<div class="error-box">❌ Gagal memuat data cicilan: ' + error.message + '</div>';
-            document.getElementById('laporan-bulanan').innerHTML = '<div class="error-box">❌ Gagal memuat laporan: ' + error.message + '</div>';
+        }
+
+        // Panggil saat halaman Cicilan dibuka pertama kali
+        document.querySelector('[onclick="gantiAplikasi(\'kredit\')"]').addEventListener('click', () => {
+            if (dataKredit.length === 0) muatKreditDariAwal();
         });
+        // Load awal jika panel kredit aktif
+        if (document.getElementById('panel-kredit').classList.contains('aktif')) muatKreditDariAwal();
 
         function simpanKreditBaru() {
             let nama = document.getElementById('nama-kredit').value.trim();
             let wa = document.getElementById('wa-kredit').value.trim();
             let barang = document.getElementById('barang-kredit').value.trim();
             let total = document.getElementById('total-kredit').value;
-            
-            if (!nama || !total) { 
-                alert('⚠️ Nama dan total tagihan wajib diisi!'); 
-                return; 
-            }
-            
-            // Tampilkan loading
-            const btn = event.target;
-            const teksAsli = btn.textContent;
-            btn.textContent = '⏳ Menyimpan...';
-            btn.disabled = true;
-            
+            if (!nama || !total) { alert('Nama dan total tagihan wajib diisi!'); return; }
             db.ref('kredit').push({
-                nama: nama, wa: wa || '', barang: barang || 'Perabot',
-                sisa: Number(total), riwayat: [], tanggal_dibuat: new Date().toLocaleDateString('id-ID')
+                nama, wa: wa || '', barang: barang || 'Perabot',
+                sisa: Number(total), total_dibayar: 0, riwayat: [],
+                tanggal_dibuat: new Date().toLocaleDateString('id-ID')
             }).then(() => {
-                // Reset form
-                document.getElementById('nama-kredit').value = '';
-                document.getElementById('wa-kredit').value = '';
-                document.getElementById('barang-kredit').value = '';
-                document.getElementById('total-kredit').value = '';
-                
-                alert('✅ Buku cicilan berhasil dibuat!');
-                
-                // Kembalikan tombol
-                btn.textContent = teksAsli;
-                btn.disabled = false;
-            }).catch((e) => {
-                alert('❌ Gagal simpan: ' + e.message);
-                console.error(e);
-                btn.textContent = teksAsli;
-                btn.disabled = false;
-            });
+                document.getElementById('nama-kredit').value=''; document.getElementById('wa-kredit').value='';
+                document.getElementById('barang-kredit').value=''; document.getElementById('total-kredit').value='';
+                alert('✅ Buku cicilan dibuat!');
+                // Refresh data
+                muatKreditDariAwal();
+            }).catch((e) => alert('❌ Gagal: ' + e.message));
         }
-        
+
         function bayarAngsuran(id) {
             let bayar = prompt("Masukkan jumlah uang cicilan yang dibayar (Rp):");
             if (!bayar || isNaN(bayar)) return;
@@ -668,27 +429,41 @@
             if (!item) return;
             if (b > item.sisa) { alert('Jumlah melebihi sisa tagihan!'); return; }
             let sisaBaru = item.sisa - b;
+            let totalDibayarBaru = (item.total_dibayar || 0) + b;
             let riwayatBaru = (item.riwayat || []).concat('Bayar Rp ' + b.toLocaleString('id-ID') + ' (' + new Date().toLocaleDateString('id-ID') + ')');
-            db.ref('kredit/' + id).update({ sisa: sisaBaru, riwayat: riwayatBaru });
+            
+            // Arsip otomatis jika riwayat > 50
+            if (riwayatBaru.length > BATAS_RIWAYAT_AKTIF) {
+                let tahun = new Date().getFullYear();
+                let arsipNode = 'arsip_' + tahun + '/' + id + '/riwayat_lama';
+                let riwayatAktif = riwayatBaru.slice(-BATAS_RIWAYAT_AKTIF);
+                let riwayatLama = riwayatBaru.slice(0, riwayatBaru.length - BATAS_RIWAYAT_AKTIF);
+                db.ref(arsipNode).push(riwayatLama.join(' | '));
+                riwayatBaru = riwayatAktif;
+            }
+            
+            db.ref('kredit/' + id).update({ sisa: sisaBaru, total_dibayar: totalDibayarBaru, riwayat: riwayatBaru })
+                .then(() => alert('✅ Pembayaran dicatat! Sisa: Rp ' + sisaBaru.toLocaleString('id-ID')))
+                .catch((e) => alert('❌ Gagal: ' + e.message));
         }
-        
+
         function tambahUtangBaru(id) {
-            let barangBaru = prompt("Masukkan nama barang baru yang diambil:\n(Cth: Ember, Gayung, dll)");
+            let barangBaru = prompt("Nama barang baru:");
             if (!barangBaru || barangBaru.trim() === '') return;
-            let nominalBaru = prompt("Masukkan harga/nominal barang '" + barangBaru + "' (Rp):");
-            if (!nominalBaru || isNaN(nominalBaru) || Number(nominalBaru) <= 0) { alert('Nominal harus angka yang valid!'); return; }
+            let nominalBaru = prompt("Harga '" + barangBaru + "' (Rp):");
+            if (!nominalBaru || isNaN(nominalBaru) || Number(nominalBaru) <= 0) { alert('Nominal harus angka valid!'); return; }
             let nominal = Number(nominalBaru);
             let item = dataKredit.find(k => k.id === id);
             if (!item) return;
             let totalBaru = item.sisa + nominal;
             let riwayatBaru = (item.riwayat || []).concat('Tambah utang [' + barangBaru + '] Rp ' + nominal.toLocaleString('id-ID') + ' (' + new Date().toLocaleDateString('id-ID') + ')');
-            if (confirm('Konfirmasi Tambah Utang:\n\nPelanggan: ' + item.nama + '\nBarang baru: ' + barangBaru + '\nSisa utang lama: Rp ' + item.sisa.toLocaleString('id-ID') + '\nTambahan: Rp ' + nominal.toLocaleString('id-ID') + '\nTOTAL UTANG BARU: Rp ' + totalBaru.toLocaleString('id-ID') + '\n\nLanjutkan?')) {
+            if (confirm('Konfirmasi:\n\nPelanggan: ' + item.nama + '\nBarang baru: ' + barangBaru + '\nTambahan: Rp ' + nominal.toLocaleString('id-ID') + '\nTOTAL BARU: Rp ' + totalBaru.toLocaleString('id-ID') + '\n\nLanjutkan?')) {
                 db.ref('kredit/' + id).update({ sisa: totalBaru, riwayat: riwayatBaru });
             }
         }
-        
-        function hapusKredit(id) { if (confirm('Hapus atau lunasi data ini dari cloud?')) db.ref('kredit/' + id).remove(); }
-        
+
+        function hapusKredit(id) { if (confirm('Hapus/lunasi data ini?')) db.ref('kredit/' + id).remove(); }
+
         function tampilkanKredit() {
             let r = document.getElementById('riwayat-kredit');
             let keyword = document.getElementById('cari-kredit').value.toLowerCase().trim();
@@ -700,240 +475,107 @@
                 let cocok = !keyword || namaLower.includes(keyword) || waLower.includes(keyword);
                 if (!cocok) return;
                 ketemu++;
-                let waLink = k.wa ? '<a href="https://wa.me/' + k.wa.replace(/^0/, '62') + '?text=' + encodeURIComponent('Halo Kak ' + k.nama + ', sisa cicilan ' + k.barang + ' di toko perabot adalah Rp ' + k.sisa.toLocaleString('id-ID') + '. Terima kasih!') + '" target="_blank" style="text-decoration:none;"><button class="btn-wa">WA Pelanggan</button></a>' : '';
+                let waLink = k.wa ? '<a href="https://wa.me/' + k.wa.replace(/^0/, '62') + '?text=' + encodeURIComponent('Halo Kak ' + k.nama + ', sisa cicilan ' + k.barang + ' adalah Rp ' + k.sisa.toLocaleString('id-ID') + '.') + '" target="_blank" style="text-decoration:none;"><button class="btn-wa">WA Pelanggan</button></a>' : '';
                 let hist = k.riwayat && k.riwayat.length > 0 ? k.riwayat.join('<br>') : 'Belum ada cicilan masuk';
-                hasil += '<div class="item-list"><b>' + k.nama + '</b> ' + (k.wa ? '(' + k.wa + ')' : '') + '<br>Barang: ' + k.barang + '<br>Sisa: <b style="color:var(--danger);">Rp ' + k.sisa.toLocaleString('id-ID') + '</b><br><div style="font-size:11px;color:#64748b;margin:3px 0;background:#fff;padding:4px;border-radius:4px;"><b>Riwayat:</b><br>' + hist + '</div><button class="btn" style="padding:5px;font-size:11px;background:var(--success);margin-top:2px;" onclick="bayarAngsuran(\'' + k.id + '\')">Catat Bayar</button> <button class="btn-tambah-utang" onclick="tambahUtangBaru(\'' + k.id + '\')">Tambah Utang</button>' + waLink + '<button style="margin-top:2px;background:var(--danger);color:white;border:none;padding:5px;border-radius:4px;cursor:pointer;width:100%;font-weight:bold;font-size:11px;" onclick="hapusKredit(\'' + k.id + '\')">Lunas / Hapus</button></div>';
+                let infoRingkas = (k.total_dibayar > 0) ? '<div class="info-ringkas">💰 Total sudah dibayar: Rp ' + (k.total_dibayar || 0).toLocaleString('id-ID') + '</div>' : '';
+                hasil += '<div class="item-list"><b>' + k.nama + '</b> ' + (k.wa ? '(' + k.wa + ')' : '') + '<br>Barang: ' + k.barang + '<br>Sisa: <b style="color:var(--danger);">Rp ' + k.sisa.toLocaleString('id-ID') + '</b>' + infoRingkas + '<br><div style="font-size:11px;color:#64748b;margin:3px 0;background:#fff;padding:4px;border-radius:4px;"><b>Riwayat:</b><br>' + hist + '</div><button class="btn" style="padding:5px;font-size:11px;background:var(--success);margin-top:2px;" onclick="bayarAngsuran(\'' + k.id + '\')">Catat Bayar</button> <button class="btn-tambah-utang" onclick="tambahUtangBaru(\'' + k.id + '\')">Tambah Utang</button>' + waLink + '<button style="margin-top:2px;background:var(--danger);color:white;border:none;padding:5px;border-radius:4px;cursor:pointer;width:100%;font-weight:bold;font-size:11px;" onclick="hapusKredit(\'' + k.id + '\')">Lunas / Hapus</button></div>';
             });
-            r.innerHTML = ketemu === 0 ? '<div class="item-list" style="text-align:center;color:#64748b;">Tidak ditemukan pelanggan dengan nama/No WA "' + keyword + '".</div>' : hasil;
+            r.innerHTML = ketemu === 0 ? '<div class="item-list" style="text-align:center;color:#64748b;">Tidak ditemukan "' + keyword + '".</div>' : hasil;
         }
-        
+
         function hitungLaporanPiutang() {
             let laporanDiv = document.getElementById('laporan-bulanan');
-            if (dataKredit.length === 0) { laporanDiv.innerHTML = '<div style="text-align:center; color:#64748b;">Belum ada data cicilan.</div>'; return; }
+            if (dataKredit.length === 0) { laporanDiv.innerHTML = '<div style="text-align:center;color:#64748b;">Belum ada data cicilan.</div>'; return; }
             let totalPiutang = 0; let pelangganMasihHutang = 0;
             dataKredit.forEach((k) => { if (k.sisa > 0) { totalPiutang += k.sisa; pelangganMasihHutang++; } });
-            let html = '<div class="laporan-box">' +
-                '<div style="font-size: 14px; font-weight: bold; color: #0369a1; margin-bottom: 8px;">Laporan Real-Time</div>' +
-                '<div style="font-size: 14px; margin-bottom: 5px;">Pelanggan Masih Hutang: <b>' + pelangganMasihHutang + ' orang</b></div>' +
-                '<div class="laporan-total">Total Piutang: Rp ' + totalPiutang.toLocaleString('id-ID') + '</div></div>';
-            if (pelangganMasihHutang === 0) html += '<div style="text-align:center; color:#16a34a; margin-top:10px; font-weight:bold;">Semua cicilan sudah lunas!</div>';
+            let html = '<div class="laporan-box"><div style="font-size:14px;font-weight:bold;color:#0369a1;margin-bottom:8px;">Laporan Real-Time</div><div style="font-size:14px;margin-bottom:5px;">Pelanggan Masih Hutang: <b>' + pelangganMasihHutang + ' orang</b></div><div class="laporan-total">Total Piutang: Rp ' + totalPiutang.toLocaleString('id-ID') + '</div></div>';
+            if (pelangganMasihHutang === 0) html += '<div style="text-align:center;color:#16a34a;margin-top:10px;font-weight:bold;">Semua cicilan lunas!</div>';
             laporanDiv.innerHTML = html;
         }
 
-        // ============================================================
-        // STOK - CLOUD
-        // ============================================================
-        db.ref('stok').on('value', (snap) => {
-            dataStok = [];
-            if (snap.exists()) { snap.forEach((c) => { let item = c.val(); item.id = c.key; dataStok.push(item); }); }
-            tampilkanStok();
-        }, (error) => {
-            console.error('Error baca stok:', error);
-            document.getElementById('riwayat-stok').innerHTML = '<div class="error-box">❌ Gagal memuat data stok: ' + error.message + '</div>';
-        });
-        
+        // ===== STOK =====
+        db.ref('stok').on('value', (snap) => { dataStok = []; if (snap.exists()) snap.forEach((c) => { let item = c.val(); item.id = c.key; dataStok.push(item); }); tampilkanStok(); }, (e) => document.getElementById('riwayat-stok').innerHTML = '<div class="error-box">❌ ' + e.message + '</div>');
         function tambahStokBarang() {
             let nama = document.getElementById('nama-barang-stok').value;
             let jml = document.getElementById('jml-stok').value;
             let min = document.getElementById('min-stok').value || 2;
-            if (!nama || !jml) { alert('Nama barang dan jumlah stok wajib diisi!'); return; }
-            db.ref('stok').push({ nama: nama, jml: Number(jml), min: Number(min) })
-                .then(() => { 
-                    document.getElementById('nama-barang-stok').value = ''; 
-                    document.getElementById('jml-stok').value = ''; 
-                    document.getElementById('min-stok').value = ''; 
-                    alert('✅ Stok berhasil disimpan!');
-                })
-                .catch((e) => {
-                    alert('❌ Gagal simpan: ' + e.message);
-                    console.error(e);
-                });
+            if (!nama || !jml) { alert('Nama dan jumlah wajib diisi!'); return; }
+            db.ref('stok').push({ nama, jml: Number(jml), min: Number(min) }).then(() => { document.getElementById('nama-barang-stok').value=''; document.getElementById('jml-stok').value=''; document.getElementById('min-stok').value=''; alert('✅ Stok disimpan!'); }).catch((e) => alert('❌ ' + e.message));
         }
-        
-        function updateStok(id, val) {
-            let item = dataStok.find(s => s.id === id);
-            if (item) { let baru = item.jml + val; if (baru < 0) baru = 0; db.ref('stok/' + id).update({ jml: baru }); }
-        }
-        
+        function updateStok(id, val) { let item = dataStok.find(s => s.id === id); if (item) { let baru = item.jml + val; if (baru < 0) baru = 0; db.ref('stok/' + id).update({ jml: baru }); } }
         function tampilkanStok() {
             let r = document.getElementById('riwayat-stok');
             if (dataStok.length === 0) { r.innerHTML = 'Belum ada data stok.'; return; }
-            r.innerHTML = dataStok.map((s) => {
-                let status = s.jml <= (s.min || 2) ? '<span class="badge-stok">Stok Menipis!</span>' : '<span class="badge-aman">Stok Aman</span>';
-                return '<div class="item-list"><b>' + s.nama + '</b><br>Jumlah: <b>' + s.jml + ' Unit</b> ' + status +
-                    '<br><button class="btn" style="padding:4px;font-size:11px;background:var(--success);display:inline-block;width:48%;margin-top:3px;" onclick="updateStok(\'' + s.id + '\', 1)">Tambah 1</button> ' +
-                    '<button class="btn" style="padding:4px;font-size:11px;background:var(--danger);display:inline-block;width:48%;margin-top:3px;" onclick="updateStok(\'' + s.id + '\', -1)">Kurang 1</button></div>';
-            }).join('');
+            r.innerHTML = dataStok.map((s) => { let status = s.jml <= (s.min || 2) ? '<span class="badge-stok">Stok Menipis!</span>' : '<span class="badge-aman">Stok Aman</span>'; return '<div class="item-list"><b>' + s.nama + '</b><br>Jumlah: <b>' + s.jml + ' Unit</b> ' + status + '<br><button class="btn" style="padding:4px;font-size:11px;background:var(--success);display:inline-block;width:48%;margin-top:3px;" onclick="updateStok(\'' + s.id + '\', 1)">Tambah 1</button> <button class="btn" style="padding:4px;font-size:11px;background:var(--danger);display:inline-block;width:48%;margin-top:3px;" onclick="updateStok(\'' + s.id + '\', -1)">Kurang 1</button></div>'; }).join('');
         }
 
-        // ============================================================
-        // KATALOG - CLOUD
-        // ============================================================
-        db.ref('katalog').on('value', (snap) => {
-            dataKatalog = [];
-            if (snap.exists()) { snap.forEach((c) => { let item = c.val(); item.id = c.key; dataKatalog.push(item); }); }
-            tampilkanKatalog();
-        }, (error) => {
-            console.error('Error baca katalog:', error);
-            document.getElementById('riwayat-katalog').innerHTML = '<div class="error-box">❌ Gagal memuat data katalog: ' + error.message + '</div>';
-        });
-        
+        // ===== KATALOG =====
+        db.ref('katalog').on('value', (snap) => { dataKatalog = []; if (snap.exists()) snap.forEach((c) => { let item = c.val(); item.id = c.key; dataKatalog.push(item); }); tampilkanKatalog(); }, (e) => document.getElementById('riwayat-katalog').innerHTML = '<div class="error-box">❌ ' + e.message + '</div>');
         function tambahKatalog() {
-            let nama = document.getElementById('kat-nama').value;
-            let harga = document.getElementById('kat-harga').value;
-            let ket = document.getElementById('kat-ket').value || 'Ready Stock';
-            if (!nama || !harga) { alert('Nama dan harga wajib diisi!'); return; }
-            db.ref('katalog').push({ nama: nama, harga: Number(harga), ket: ket })
-                .then(() => { 
-                    document.getElementById('kat-nama').value = ''; 
-                    document.getElementById('kat-harga').value = ''; 
-                    document.getElementById('kat-ket').value = ''; 
-                    alert('✅ Katalog berhasil ditambahkan!');
-                })
-                .catch((e) => {
-                    alert('❌ Gagal simpan: ' + e.message);
-                    console.error(e);
-                });
+            let nama = document.getElementById('kat-nama').value; let harga = document.getElementById('kat-harga').value; let ket = document.getElementById('kat-ket').value || 'Ready Stock';
+            if (!nama || !harga) { alert('Nama dan harga wajib!'); return; }
+            db.ref('katalog').push({ nama, harga: Number(harga), ket }).then(() => { document.getElementById('kat-nama').value=''; document.getElementById('kat-harga').value=''; document.getElementById('kat-ket').value=''; alert('✅ Katalog ditambahkan!'); }).catch((e) => alert('❌ ' + e.message));
         }
-        
         function tampilkanKatalog() {
             let r = document.getElementById('riwayat-katalog');
             if (dataKatalog.length === 0) { r.innerHTML = 'Belum ada katalog.'; return; }
-            r.innerHTML = dataKatalog.map((k) => {
-                let pesanWa = 'Halo Kak, berikut info produk toko kami:\n* ' + k.nama + '*\nHarga: Rp ' + k.harga.toLocaleString('id-ID') + '\nKeterangan: ' + k.ket + '\n\nMinat? Silakan hubungi kami!';
-                return '<div class="item-list"><b>' + k.nama + '</b><br>Harga: <b style="color:var(--primary);">Rp ' + k.harga.toLocaleString('id-ID') + '</b><br>Ket: ' + k.ket +
-                    '<br><a href="https://wa.me/?text=' + encodeURIComponent(pesanWa) + '" target="_blank" style="text-decoration:none;"><button class="btn-wa">Bagikan ke WA</button></a> ' +
-                    '<button style="background:var(--danger);color:white;border:none;padding:4px 6px;border-radius:4px;cursor:pointer;font-size:11px;float:right;" onclick="hapusKatalog(\'' + k.id + '\')">Hapus</button></div>';
-            }).join('');
+            r.innerHTML = dataKatalog.map((k) => { let pesanWa = 'Halo Kak, berikut info produk toko kami:\n* ' + k.nama + '*\nHarga: Rp ' + k.harga.toLocaleString('id-ID') + '\nKeterangan: ' + k.ket + '\n\nMinat? Silakan hubungi kami!'; return '<div class="item-list"><b>' + k.nama + '</b><br>Harga: <b style="color:var(--primary);">Rp ' + k.harga.toLocaleString('id-ID') + '</b><br>Ket: ' + k.ket + '<br><a href="https://wa.me/?text=' + encodeURIComponent(pesanWa) + '" target="_blank" style="text-decoration:none;"><button class="btn-wa">Bagikan ke WA</button></a> <button style="background:var(--danger);color:white;border:none;padding:4px 6px;border-radius:4px;cursor:pointer;font-size:11px;float:right;" onclick="hapusKatalog(\'' + k.id + '\')">Hapus</button></div>'; }).join('');
         }
-        
         function hapusKatalog(id) { db.ref('katalog/' + id).remove(); }
 
-        // ============================================================
-        // SUPPLIER - CLOUD
-        // ============================================================
-        db.ref('supplier').on('value', (snap) => {
-            dataSupplier = [];
-            if (snap.exists()) { snap.forEach((c) => { let item = c.val(); item.id = c.key; dataSupplier.push(item); }); }
-            tampilkanSupplier();
-        }, (error) => {
-            console.error('Error baca supplier:', error);
-            document.getElementById('riwayat-supplier').innerHTML = '<div class="error-box">❌ Gagal memuat data supplier: ' + error.message + '</div>';
-        });
-        
+        // ===== SUPPLIER =====
+        db.ref('supplier').on('value', (snap) => { dataSupplier = []; if (snap.exists()) snap.forEach((c) => { let item = c.val(); item.id = c.key; dataSupplier.push(item); }); tampilkanSupplier(); }, (e) => document.getElementById('riwayat-supplier').innerHTML = '<div class="error-box">❌ ' + e.message + '</div>');
         function tambahSupplier() {
-            let nama = document.getElementById('sup-nama').value;
-            let barang = document.getElementById('sup-barang').value;
-            let hutang = document.getElementById('sup-hutang').value;
-            let tempo = document.getElementById('sup-tempo').value || 'Segera';
-            if (!nama || !hutang) { alert('Nama supplier dan jumlah hutang wajib diisi!'); return; }
-            db.ref('supplier').push({ nama: nama, barang: barang || 'Kulakan', hutang: Number(hutang), tempo: tempo })
-                .then(() => { 
-                    document.getElementById('sup-nama').value = ''; 
-                    document.getElementById('sup-barang').value = ''; 
-                    document.getElementById('sup-hutang').value = ''; 
-                    document.getElementById('sup-tempo').value = ''; 
-                    alert('✅ Hutang supplier berhasil disimpan!');
-                })
-                .catch((e) => {
-                    alert('❌ Gagal simpan: ' + e.message);
-                    console.error(e);
-                });
+            let nama = document.getElementById('sup-nama').value; let barang = document.getElementById('sup-barang').value; let hutang = document.getElementById('sup-hutang').value; let tempo = document.getElementById('sup-tempo').value || 'Segera';
+            if (!nama || !hutang) { alert('Nama dan hutang wajib!'); return; }
+            db.ref('supplier').push({ nama, barang: barang || 'Kulakan', hutang: Number(hutang), tempo }).then(() => { document.getElementById('sup-nama').value=''; document.getElementById('sup-barang').value=''; document.getElementById('sup-hutang').value=''; document.getElementById('sup-tempo').value=''; alert('✅ Hutang supplier disimpan!'); }).catch((e) => alert('❌ ' + e.message));
         }
-        
         function tampilkanSupplier() {
             let r = document.getElementById('riwayat-supplier');
             if (dataSupplier.length === 0) { r.innerHTML = 'Belum ada data hutang supplier.'; return; }
             r.innerHTML = dataSupplier.map((s) => '<div class="item-list"><b>' + s.nama + '</b><br>Barang: ' + s.barang + '<br>Hutang Tempo: <b style="color:var(--danger);">Rp ' + s.hutang.toLocaleString('id-ID') + '</b><br>Jatuh Tempo: <b>' + s.tempo + '</b><br><button style="background:var(--success);color:white;border:none;padding:4px 6px;border-radius:4px;cursor:pointer;font-size:11px;margin-top:3px;width:100%;font-weight:bold;" onclick="hapusSupplier(\'' + s.id + '\')">Lunas / Hapus</button></div>').join('');
         }
-        
         function hapusSupplier(id) { db.ref('supplier/' + id).remove(); }
 
-        // ============================================================
-        // KURIR - CLOUD
-        // ============================================================
-        db.ref('kurir').on('value', (snap) => {
-            dataKurir = [];
-            if (snap.exists()) { snap.forEach((c) => { let item = c.val(); item.id = c.key; dataKurir.push(item); }); }
-            tampilkanKurir();
-        }, (error) => {
-            console.error('Error baca kurir:', error);
-            document.getElementById('riwayat-kurir').innerHTML = '<div class="error-box">❌ Gagal memuat data kurir: ' + error.message + '</div>';
-        });
-        
+        // ===== KURIR =====
+        db.ref('kurir').on('value', (snap) => { dataKurir = []; if (snap.exists()) snap.forEach((c) => { let item = c.val(); item.id = c.key; dataKurir.push(item); }); tampilkanKurir(); }, (e) => document.getElementById('riwayat-kurir').innerHTML = '<div class="error-box">❌ ' + e.message + '</div>');
         function tambahKurir() {
-            let tujuan = document.getElementById('kurir-tujuan').value;
-            let barang = document.getElementById('kurir-barang').value;
-            let ongkir = document.getElementById('kurir-ongkir').value || 0;
-            let status = document.getElementById('kurir-status').value;
-            if (!tujuan) { alert('Tujuan pengiriman wajib diisi!'); return; }
-            db.ref('kurir').push({ tujuan: tujuan, barang: barang || 'Perabot', ongkir: Number(ongkir), status: status })
-                .then(() => { 
-                    document.getElementById('kurir-tujuan').value = ''; 
-                    document.getElementById('kurir-barang').value = ''; 
-                    document.getElementById('kurir-ongkir').value = ''; 
-                    alert('✅ Pengiriman berhasil dicatat!');
-                })
-                .catch((e) => {
-                    alert('❌ Gagal simpan: ' + e.message);
-                    console.error(e);
-                });
+            let tujuan = document.getElementById('kurir-tujuan').value; let barang = document.getElementById('kurir-barang').value; let ongkir = document.getElementById('kurir-ongkir').value || 0; let status = document.getElementById('kurir-status').value;
+            if (!tujuan) { alert('Tujuan wajib!'); return; }
+            db.ref('kurir').push({ tujuan, barang: barang || 'Perabot', ongkir: Number(ongkir), status }).then(() => { document.getElementById('kurir-tujuan').value=''; document.getElementById('kurir-barang').value=''; document.getElementById('kurir-ongkir').value=''; alert('✅ Pengiriman dicatat!'); }).catch((e) => alert('❌ ' + e.message));
         }
-        
         function tampilkanKurir() {
             let r = document.getElementById('riwayat-kurir');
             if (dataKurir.length === 0) { r.innerHTML = 'Belum ada data pengiriman.'; return; }
             r.innerHTML = dataKurir.map((k) => '<div class="item-list"><b>' + k.tujuan + '</b><br>Barang: ' + k.barang + '<br>Ongkir: Rp ' + k.ongkir.toLocaleString('id-ID') + '<br>Status: <b style="color:var(--warning);">' + k.status + '</b><br><button style="background:var(--danger);color:white;border:none;padding:4px 6px;border-radius:4px;cursor:pointer;font-size:11px;margin-top:3px;width:100%;font-weight:bold;" onclick="hapusKurir(\'' + k.id + '\')">Hapus Selesai</button></div>').join('');
         }
-        
         function hapusKurir(id) { db.ref('kurir/' + id).remove(); }
 
-        // ============================================================
-        // MARGIN, TIKTOK, KUIS
-        // ============================================================
+        // ===== MARGIN, TIKTOK, KUIS =====
         function hitungProfit() {
-            let modal = Number(document.getElementById('modal-barang').value);
-            let jual = Number(document.getElementById('jual-barang').value);
-            let h = document.getElementById('hasil-profit');
+            let modal = Number(document.getElementById('modal-barang').value); let jual = Number(document.getElementById('jual-barang').value); let h = document.getElementById('hasil-profit');
             if (!modal || !jual) { h.innerHTML = 'Isi modal dan harga jual!'; return; }
-            let untung = jual - modal;
-            let persentase = ((untung / modal) * 100).toFixed(1);
+            let untung = jual - modal; let persentase = ((untung / modal) * 100).toFixed(1);
             h.innerHTML = 'Keuntungan: Rp ' + untung.toLocaleString('id-ID') + ' (' + persentase + '%)';
         }
-        
         function buatSkrip() {
-            let p = document.getElementById('gen-produk').value || 'Produk Toko';
-            let k = document.getElementById('gen-keunggulan').value || 'Berkualitas';
+            let p = document.getElementById('gen-produk').value || 'Produk Toko'; let k = document.getElementById('gen-keunggulan').value || 'Berkualitas';
             document.getElementById('hasil-skrip').innerHTML = '<b>Hook (3 Detik Pertama):</b><br>"Nyesel banget baru tahu ' + p + ' ini bikin rumah jadi rapi!"<br><br><b>Isi Promosi:</b><br>Nih, ' + p + ' keunggulannya ' + k + '. Dijamin awet dan kokoh!<br><br><b>CTA:</b><br>"Yuk diorder sebelum kehabisan, cek link di bio ya!"';
         }
-        
         const soalKuis = [
             { tanya: "Bahasa pemrograman web untuk kerangka halaman adalah?", opsi: ["CSS", "HTML", "JavaScript"], jawaban: 1 },
             { tanya: "Penyimpanan data lokal di browser HP disebut...", opsi: ["LocalStorage", "Google Drive", "Bluetooth"], jawaban: 0 }
         ];
         let idxSoal = 0, skorKuis = 0;
-        
         function muatKuis() {
-            if (idxSoal >= soalKuis.length) {
-                document.getElementById('kuis-info').innerHTML = "Kuis Selesai!";
-                document.getElementById('kuis-tanya').innerHTML = "";
-                document.getElementById('kuis-opsi').innerHTML = "";
-                document.getElementById('kuis-skor').innerHTML = 'Skor Akhir: ' + skorKuis + ' dari ' + soalKuis.length;
-                return;
-            }
+            if (idxSoal >= soalKuis.length) { document.getElementById('kuis-info').innerHTML = "Kuis Selesai!"; document.getElementById('kuis-tanya').innerHTML = ""; document.getElementById('kuis-opsi').innerHTML = ""; document.getElementById('kuis-skor').innerHTML = 'Skor Akhir: ' + skorKuis + ' dari ' + soalKuis.length; return; }
             let s = soalKuis[idxSoal];
             document.getElementById('kuis-info').innerHTML = 'Soal ' + (idxSoal + 1) + ' dari ' + soalKuis.length;
             document.getElementById('kuis-tanya').innerHTML = s.tanya;
-            let html = '';
-            s.opsi.forEach((opsi, i) => { html += '<button class="btn" style="background:#e2e8f0; color:#334155; margin-bottom:4px; font-size:12px;" onclick="jawabKuis(' + i + ')">' + opsi + '</button>'; });
+            let html = ''; s.opsi.forEach((opsi, i) => { html += '<button class="btn" style="background:#e2e8f0;color:#334155;margin-bottom:4px;font-size:12px;" onclick="jawabKuis(' + i + ')">' + opsi + '</button>'; });
             document.getElementById('kuis-opsi').innerHTML = html;
         }
-        
-        function jawabKuis(pilihan) {
-            if (pilihan === soalKuis[idxSoal].jawaban) { skorKuis++; alert('Benar sekali!'); } else { alert('Kurang tepat!'); }
-            idxSoal++; muatKuis();
-        }
-        
+        function jawabKuis(pilihan) { if (pilihan === soalKuis[idxSoal].jawaban) { skorKuis++; alert('Benar!'); } else { alert('Kurang tepat!'); } idxSoal++; muatKuis(); }
         window.onload = function() { muatKuis(); };
     </script>
 </body>
